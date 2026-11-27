@@ -110,6 +110,7 @@
   "dbt_rescue_remove_toast": "Usunięto z pakietu ratunkowego",
   "dbt_rescue_save": "Zapisz do pakietu ratunkowego",
   "dbt_rescue_save_toast": "Zapisano do pakietu ratunkowego",
+  "dbt_rescue_open": "Pokaż",
   "dbt_rescue_saved": "W pakiecie ratunkowym",
   "dbt_selected": "Wybrano",
   "dbt_show_example": "Pokaż przykład",

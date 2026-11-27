@@ -110,6 +110,7 @@
   "dbt_rescue_remove_toast": "Acil durum paketinden çıkarıldı",
   "dbt_rescue_save": "Acil durum paketine kaydet",
   "dbt_rescue_save_toast": "Acil durum paketine kaydedildi",
+  "dbt_rescue_open": "Göster",
   "dbt_rescue_saved": "Acil durum paketinde",
   "dbt_selected": "Seçildi",
   "dbt_show_example": "Örneği göster",

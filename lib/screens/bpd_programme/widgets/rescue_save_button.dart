@@ -1,5 +1,6 @@
 import 'package:material_ui/material_ui.dart';
 import 'package:nepanikar/app/l10n/ext.dart';
+import 'package:nepanikar/screens/home/my_records/rescue_package/rescue_package_screen.dart';
 import 'package:nepanikar/services/db/bpd/bpd_rescue_item_model.dart';
 import 'package:nepanikar/services/db/bpd/bpd_rescue_package_dao.dart';
 import 'package:nepanikar/utils/registry.dart';
@@ -41,6 +42,14 @@ class _RescueSaveButtonState extends State<RescueSaveButton> {
         content: Text(
           saved ? context.l10n.dbt_rescue_save_toast : context.l10n.dbt_rescue_remove_toast,
         ),
+        // Saying where it went is not the same as showing it — pilot users saved
+        // exercises and then could not find the package. One tap settles it.
+        action: saved
+            ? SnackBarAction(
+                label: context.l10n.dbt_rescue_open,
+                onPressed: () => const RescuePackageRoute().push<void>(context),
+              )
+            : null,
       ),
     );
   }

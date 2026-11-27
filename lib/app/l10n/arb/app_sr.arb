@@ -369,6 +369,7 @@
   "dbt_rescue_remove_toast": "Уклоњено из пакета за спас",
   "dbt_rescue_save": "Сачувај у пакет за спас",
   "dbt_rescue_save_toast": "Сачувано у пакет за спас",
+  "dbt_rescue_open": "Прикажи",
   "dbt_rescue_saved": "У пакету за спас",
   "dbt_selected": "Изабрано",
   "dbt_show_example": "Прикажи пример",

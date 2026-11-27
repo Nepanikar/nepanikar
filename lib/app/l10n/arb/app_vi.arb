@@ -110,6 +110,7 @@
   "dbt_rescue_remove_toast": "Đã bỏ khỏi gói cứu trợ",
   "dbt_rescue_save": "Lưu vào gói cứu trợ",
   "dbt_rescue_save_toast": "Đã lưu vào gói cứu trợ",
+  "dbt_rescue_open": "Xem",
   "dbt_rescue_saved": "Trong gói cứu trợ",
   "dbt_selected": "Đã chọn",
   "dbt_show_example": "Xem ví dụ",

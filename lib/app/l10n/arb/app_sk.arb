@@ -110,6 +110,7 @@
   "dbt_rescue_remove_toast": "Odobraté zo záchranného balíčka",
   "dbt_rescue_save": "Uložiť do záchranného balíčka",
   "dbt_rescue_save_toast": "Uložené do záchranného balíčka",
+  "dbt_rescue_open": "Zobraziť",
   "dbt_rescue_saved": "V záchrannom balíčku",
   "dbt_selected": "Vybraté",
   "dbt_show_example": "Zobraziť príklad",

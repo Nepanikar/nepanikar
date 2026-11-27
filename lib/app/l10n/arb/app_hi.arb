@@ -110,6 +110,7 @@
   "dbt_rescue_remove_toast": "राहत किट से हटाया गया",
   "dbt_rescue_save": "राहत किट में सहेजें",
   "dbt_rescue_save_toast": "राहत किट में सहेजा गया",
+  "dbt_rescue_open": "देखें",
   "dbt_rescue_saved": "राहत किट में है",
   "dbt_selected": "चुना गया",
   "dbt_show_example": "उदाहरण दिखाएँ",

@@ -110,6 +110,7 @@
   "dbt_rescue_remove_toast": "Прибрано з рятувального набору",
   "dbt_rescue_save": "Зберегти до рятувального набору",
   "dbt_rescue_save_toast": "Збережено до рятувального набору",
+  "dbt_rescue_open": "Показати",
   "dbt_rescue_saved": "У рятувальному наборі",
   "dbt_selected": "Обрано",
   "dbt_show_example": "Показати приклад",

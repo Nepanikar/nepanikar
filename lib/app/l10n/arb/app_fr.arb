@@ -110,6 +110,7 @@
   "dbt_rescue_remove_toast": "Retiré de la trousse de secours",
   "dbt_rescue_save": "Enregistrer dans la trousse de secours",
   "dbt_rescue_save_toast": "Enregistré dans la trousse de secours",
+  "dbt_rescue_open": "Afficher",
   "dbt_rescue_saved": "Dans la trousse de secours",
   "dbt_selected": "Choisi",
   "dbt_show_example": "Voir l’exemple",

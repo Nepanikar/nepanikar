@@ -110,6 +110,7 @@
   "dbt_rescue_remove_toast": "أُزيل من حقيبة الإنقاذ",
   "dbt_rescue_save": "الحفظ في حقيبة الإنقاذ",
   "dbt_rescue_save_toast": "حُفظ في حقيبة الإنقاذ",
+  "dbt_rescue_open": "عرض",
   "dbt_rescue_saved": "في حقيبة الإنقاذ",
   "dbt_selected": "مُختار",
   "dbt_show_example": "عرض المثال",

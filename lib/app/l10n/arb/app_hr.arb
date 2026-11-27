@@ -369,6 +369,7 @@
   "dbt_rescue_remove_toast": "Uklonjeno iz paketa za hitne situacije",
   "dbt_rescue_save": "Spremi u paket za hitne situacije",
   "dbt_rescue_save_toast": "Spremljeno u paket za hitne situacije",
+  "dbt_rescue_open": "Prikaži",
   "dbt_rescue_saved": "U paketu za hitne situacije",
   "dbt_selected": "Odabrano",
   "dbt_show_example": "Prikaži primjer",

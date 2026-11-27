@@ -110,6 +110,7 @@
   "dbt_rescue_remove_toast": "Removed from the rescue package",
   "dbt_rescue_save": "Save to the rescue package",
   "dbt_rescue_save_toast": "Saved to the rescue package",
+  "dbt_rescue_open": "Show",
   "dbt_rescue_saved": "In the rescue package",
   "dbt_selected": "Selected",
   "dbt_show_example": "Show example",

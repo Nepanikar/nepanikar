@@ -110,6 +110,7 @@
   "dbt_rescue_remove_toast": "Aus dem Notfallpaket entfernt",
   "dbt_rescue_save": "Ins Notfallpaket speichern",
   "dbt_rescue_save_toast": "Im Notfallpaket gespeichert",
+  "dbt_rescue_open": "Anzeigen",
   "dbt_rescue_saved": "Im Notfallpaket",
   "dbt_selected": "Ausgewählt",
   "dbt_show_example": "Beispiel anzeigen",

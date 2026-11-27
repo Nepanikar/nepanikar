@@ -369,6 +369,7 @@
   "dbt_rescue_remove_toast": "Eliminat din pachetul de siguranță",
   "dbt_rescue_save": "Salvează în pachetul de siguranță",
   "dbt_rescue_save_toast": "Salvat în pachetul de siguranță",
+  "dbt_rescue_open": "Afișează",
   "dbt_rescue_saved": "În pachetul de siguranță",
   "dbt_selected": "Selectat",
   "dbt_show_example": "Arată exemplul",
