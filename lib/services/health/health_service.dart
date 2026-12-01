@@ -112,12 +112,11 @@ class HealthService {
     return data.lastOrNull;
   }
 
-  /// Latest value of a key type, or of its fallback type when the key type has no data.
   Future<HealthDataPoint?> getLatestKeyData(HealthDataType type) async {
-    final point = await getLatestHealthData(type);
+    final point = await getHealthDataOfDay(type, DateTime.now());
     final fallback = keyTypeFallbacks[type];
     if (point != null || fallback == null) return point;
-    return await getLatestHealthData(fallback);
+    return await getHealthDataOfDay(fallback, DateTime.now());
   }
 
   Future<HealthDataPoint?> getHealthDataOfDay(HealthDataType type, DateTime day) async {
