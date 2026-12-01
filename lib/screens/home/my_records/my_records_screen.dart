@@ -1,3 +1,5 @@
+import 'dart:io';
+
 import 'package:go_router/go_router.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:nepanikar/app/generated/assets.gen.dart';
@@ -9,6 +11,7 @@ import 'package:nepanikar/screens/home/my_records/food_records/my_records_food_r
 import 'package:nepanikar/screens/home/my_records/journal/my_records_journal_records_screen.dart';
 import 'package:nepanikar/screens/home/my_records/mood/mood_records_screen.dart';
 import 'package:nepanikar/screens/home/my_records/my_records_sleep_track_screen.dart';
+import 'package:nepanikar/screens/main/health_daily_screen.dart';
 import 'package:nepanikar/widgets/long_tile.dart';
 import 'package:nepanikar/widgets/nepanikar_screen_wrapper.dart';
 import 'package:provider/provider.dart';
@@ -64,6 +67,12 @@ class MyRecordsScreen extends StatelessWidget {
         image: Assets.illustrations.modules.foodTracker.svg(colorFilter: colorFilter),
         onTap: () => context.push(const MyRecordsFoodRecordsListRoute().location),
       ),
+      if (Platform.isAndroid)
+        LongTile(
+          text: context.l10n.health_data,
+          image: null,
+          onTap: () => context.push(const HealthDailyRoute().location),
+        ),
     ];
 
     return NepanikarScreenWrapper(

@@ -1,12 +1,24 @@
 import 'dart:io' show Platform;
 
+import 'package:flutter/widgets.dart';
 import 'package:health/health.dart';
+import 'package:intl/intl.dart';
+import 'package:nepanikar/app/l10n/ext.dart';
+
+enum HealthServiceAccess {
+  granted,
+  denied,
+  sdkUnavailableProviderUpdateRequired,
+  sdkUnavailable,
+  unknown,
+}
 
 class HealthService {
   final Health _health = Health();
   bool _isConfigured = false;
+
   static const List<HealthDataType> types = [
-    HealthDataType.BASAL_ENERGY_BURNED,
+    // HealthDataType.BASAL_ENERGY_BURNED,
     HealthDataType.BLOOD_GLUCOSE,
     HealthDataType.BLOOD_PRESSURE_DIASTOLIC,
     HealthDataType.BLOOD_PRESSURE_SYSTOLIC,
@@ -43,6 +55,26 @@ class HealthService {
     HealthDataType.STEPS,
   ];
 
+  static const List<HealthDataType> cumulativeTypes = [
+    HealthDataType.STEPS,
+    HealthDataType.DISTANCE_DELTA,
+    HealthDataType.ACTIVE_ENERGY_BURNED,
+    // HealthDataType.BASAL_ENERGY_BURNED,
+    HealthDataType.WATER,
+  ];
+
+  static const List<HealthDataType> keyTypes = [
+    HealthDataType.SLEEP_SESSION,
+    HealthDataType.STEPS,
+    HealthDataType.RESTING_HEART_RATE,
+    HealthDataType.HEART_RATE_VARIABILITY_RMSSD,
+  ];
+
+  /// If a key type has no data, try this one instead.
+  static const Map<HealthDataType, HealthDataType> keyTypeFallbacks = {
+    HealthDataType.RESTING_HEART_RATE: HealthDataType.HEART_RATE,
+  };
+
   Health get health => _health;
 
   Future<void> _ensureConfigured() async {
@@ -58,27 +90,14 @@ class HealthService {
     }
   }
 
-  Future<bool> requestAuthorization() async {
-    await _ensureConfigured();
-    return await _health.requestAuthorization(types);
-  }
-
-  // Future<List<HealthDataPoint>> getHealthData(DateTime startDate, DateTime endDate) async {
-  //   await _ensureConfigured();
-  //   return await _health.getHealthDataFromTypes(
-  //     types: _types,
-  //     startTime: startDate,
-  //     endTime: endDate,
-  //   );
-  // }
-
-  Future<HealthDataPoint?> getLatestHealthData(HealthDataType type) async {
+  Future<HealthDataPoint?> getLatestHealthData(HealthDataType type, {DateTime? endDate}) async {
     await _ensureConfigured();
     final now = DateTime.now();
+    final date = endDate ?? now;
     final startDates = [
-      now.subtract(const Duration(days: 1)),
-      now.subtract(const Duration(days: 7)),
-      now.subtract(const Duration(days: 30)),
+      date.subtract(const Duration(days: 1)),
+      date.subtract(const Duration(days: 7)),
+      date.subtract(const Duration(days: 30)),
     ];
 
     List<HealthDataPoint> data = [];
@@ -87,14 +106,94 @@ class HealthService {
       data = await _health.getHealthDataFromTypes(
         types: [type],
         startTime: startDate,
-        endTime: now,
+        endTime: date,
       );
     } while (startDates.isNotEmpty && data.isEmpty);
     return data.lastOrNull;
   }
 
-  Future<bool?> hasPermissions() async {
+  /// Latest value of a key type, or of its fallback type when the key type has no data.
+  Future<HealthDataPoint?> getLatestKeyData(HealthDataType type) async {
+    final point = await getLatestHealthData(type);
+    final fallback = keyTypeFallbacks[type];
+    if (point != null || fallback == null) return point;
+    return await getLatestHealthData(fallback);
+  }
+
+  Future<HealthDataPoint?> getHealthDataOfDay(HealthDataType type, DateTime day) async {
     await _ensureConfigured();
-    return await _health.hasPermissions(types);
+    final endDate = DateTime(day.year, day.month, day.day, 23, 59, 59);
+    final startDate = DateTime(day.year, day.month, day.day);
+
+    if (cumulativeTypes.contains(type)) {
+      final List<HealthDataPoint> data = await _health.getHealthIntervalDataFromTypes(
+        startDate: startDate,
+        endDate: endDate,
+        types: [type],
+        interval: endDate.difference(startDate).inSeconds,
+      );
+
+      return data.firstOrNull;
+    } else {
+      final List<HealthDataPoint> data = await _health.getHealthDataFromTypes(
+        types: [type],
+        startTime: startDate,
+        endTime: endDate,
+      );
+      if (data.isEmpty) {
+        return await getLatestHealthData(type, endDate: endDate);
+      }
+      return data.lastOrNull;
+    }
+  }
+
+  Future<HealthServiceAccess?> checkAccess({bool requestIfMissing = false}) async {
+    await _ensureConfigured();
+    final HealthConnectSdkStatus? healthConnectSdkStatus = await _health
+        .getHealthConnectSdkStatus();
+
+    if (healthConnectSdkStatus == null) {
+      return HealthServiceAccess.unknown;
+    } else if (healthConnectSdkStatus == HealthConnectSdkStatus.sdkUnavailable) {
+      return HealthServiceAccess.sdkUnavailable;
+    } else if (healthConnectSdkStatus ==
+        HealthConnectSdkStatus.sdkUnavailableProviderUpdateRequired) {
+      return HealthServiceAccess.sdkUnavailableProviderUpdateRequired;
+    }
+
+    final permissions = await Future.wait(types.map((type) => _health.hasPermissions([type])));
+    bool granted = permissions.any((hasPermission) => hasPermission == true);
+    if (!granted && requestIfMissing) {
+      granted = await _health.requestAuthorization(types);
+    }
+    if (!granted) {
+      return HealthServiceAccess.denied;
+    }
+
+    if (!await _health.isHealthDataHistoryAvailable() ||
+        await _health.isHealthDataHistoryAuthorized()) {
+      return HealthServiceAccess.granted;
+    }
+    if (requestIfMissing) {
+      await _health.requestHealthDataHistoryAuthorization();
+    }
+    return HealthServiceAccess.granted;
+  }
+
+  String formatValue(BuildContext context, HealthDataPoint point) => switch (point.value) {
+    NumericHealthValue(:final numericValue) =>
+      '${numericValue.toStringAsFixed(numericValue % 1 == 0 ? 0 : 1)} ${point.unitString}',
+    NutritionHealthValue(:final calories, :final name) =>
+      '${name ?? context.l10n.health_meal}: ${calories ?? '?'} kcal',
+    MenstruationFlowHealthValue(:final flow) => flow?.name ?? context.l10n.health_unknown,
+    SkinTemperatureHealthValue(:final temperatureDelta) => context.l10n.health_vs_baseline(
+      '${temperatureDelta >= 0 ? '+' : ''}$temperatureDelta',
+    ),
+    final other => other.toString(),
+  };
+
+  String formatDate(BuildContext context, DateTime date) {
+    final locale = Localizations.localeOf(context).languageCode;
+    return DateFormat.yMd(locale).add_Hm().format(date);
   }
 }
