@@ -14,7 +14,7 @@ dependencies:
   cupertino_icons: ^2.0.0
   cupertino_ui: any
   email_validator: ^3.0.0
-  equatable: ^2.0.5
+  equatable: ^3.0.0
   firebase_analytics: ^13.0.0
   firebase_core: ^5.0.0
   firebase_crashlytics: ^6.0.0
@@ -37,7 +37,7 @@ dependencies:
   linkify: ^5.0.0
   lottie: ^3.3.0
   material_ui: any
-  multi_dropdown: ^3.2.2
+  multi_dropdown: ^4.0.0
   nepanikar_contacts_gen:
     path: ./packages/nepanikar_contacts_gen
   package_info_plus: ^10.1.0
