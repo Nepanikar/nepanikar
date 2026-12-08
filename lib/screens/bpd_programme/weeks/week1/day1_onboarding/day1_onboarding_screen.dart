@@ -1,3 +1,5 @@
+import 'dart:async';
+
 import 'package:go_router/go_router.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:nepanikar/app/l10n/ext.dart';
@@ -15,6 +17,7 @@ import 'package:nepanikar/services/db/bpd/bpd_days_dao.dart';
 import 'package:nepanikar/services/db/bpd/bpd_expectations_dao.dart';
 import 'package:nepanikar/services/db/bpd/bpd_smart_goals_dao.dart';
 import 'package:nepanikar/services/db/bpd/bpd_user_profile_model.dart';
+import 'package:nepanikar/services/db/bpd/bpd_worksheet_dao.dart';
 import 'package:nepanikar/services/db/user_settings/user_settings_dao.dart';
 import 'package:nepanikar/utils/registry.dart';
 
@@ -53,10 +56,35 @@ class _Day1OnboardingScreenState extends State<Day1OnboardingScreen> {
   final _goalsController = TextEditingController();
   final _smartControllers = List.generate(5, (_) => TextEditingController());
 
+  /// The SMART goal is only written to [BpdSmartGoalsDao] once the user
+  /// finishes the worksheet, so the half-filled form is parked in the generic
+  /// worksheet store under this id until then.
+  static const _smartDraftId = 'week1_day1_smart';
+  static const _smartFieldIds = ['specific', 'measurable', 'achievable', 'relevant', 'timeBound'];
+  static const _draftDebounce = Duration(milliseconds: 500);
+
+  Timer? _draftTimer;
+
+  /// Whether the fields hold what is stored, and so may be written back.
+  ///
+  /// Both draft stores overwrite their whole record, so a save made before the
+  /// prefill lands replaces real answers with blanks. The listeners are only
+  /// attached afterwards, but [dispose] calls [_saveDrafts] directly: back out
+  /// of the day while the first read is still in flight and the answers are
+  /// gone. Nothing is written until the prefill says the fields are current.
+  bool _draftsReady = false;
+
   UserSettingsDao get _userSettingsDao => registry.get<UserSettingsDao>();
   BpdDaysDao get _bpdDaysDao => registry.get<BpdDaysDao>();
   BpdExpectationsDao get _expectationsDao => registry.get<BpdExpectationsDao>();
   BpdSmartGoalsDao get _smartGoalsDao => registry.get<BpdSmartGoalsDao>();
+  BpdWorksheetDao get _worksheetDao => registry.get<BpdWorksheetDao>();
+
+  List<TextEditingController> get _draftControllers => [
+    _expectationsController,
+    _goalsController,
+    ..._smartControllers,
+  ];
 
   @override
   void initState() {
@@ -68,17 +96,56 @@ class _Day1OnboardingScreenState extends State<Day1OnboardingScreen> {
     _checkAlreadyCompleted();
   }
 
-  /// Re-surfaces previously saved expectations + goals when the user re-walks
-  /// the flow, so their earlier answers show up in the text fields again.
+  /// Re-surfaces previously saved answers when the user re-walks the flow, and
+  /// only then starts the autosave — a listener attached any earlier would
+  /// write the empty fields back over what is stored.
   Future<void> _prefillSavedAnswers() async {
     final saved = await _expectationsDao.getExpectationsAndGoals();
-    if (saved == null) return;
-    if (_expectationsController.text.isEmpty) {
-      _expectationsController.text = saved.expectations;
+    if (!mounted) return;
+    if (saved != null) {
+      if (_expectationsController.text.isEmpty) {
+        _expectationsController.text = saved.expectations;
+      }
+      if (_goalsController.text.isEmpty) {
+        _goalsController.text = saved.goals;
+      }
     }
-    if (_goalsController.text.isEmpty) {
-      _goalsController.text = saved.goals;
+
+    final smartDraft = await _worksheetDao.getWorksheet(_smartDraftId);
+    if (!mounted) return;
+    for (var i = 0; i < _smartControllers.length; i++) {
+      final text = smartDraft[_smartFieldIds[i]];
+      if (text != null && _smartControllers[i].text.isEmpty) _smartControllers[i].text = text;
     }
+
+    _draftsReady = true;
+    for (final controller in _draftControllers) {
+      controller.addListener(_scheduleDraftSave);
+    }
+  }
+
+  void _scheduleDraftSave() {
+    _draftTimer?.cancel();
+    _draftTimer = Timer(_draftDebounce, _saveDrafts);
+  }
+
+  /// Keeps what is typed on the goals and SMART pages, which otherwise reached
+  /// the database only via their "next" buttons — leaving the day to record a
+  /// mood, or closing the app, threw the answers away.
+  Future<void> _saveDrafts() async {
+    _draftTimer?.cancel();
+    if (!_draftsReady) return;
+    // Read every field before the first await: the user may be leaving, and by
+    // then the controllers can already be disposed.
+    final expectations = _expectationsController.text.trim();
+    final goals = _goalsController.text.trim();
+    final smart = <String, String>{
+      for (var i = 0; i < _smartControllers.length; i++)
+        _smartFieldIds[i]: _smartControllers[i].text,
+    };
+
+    await _expectationsDao.saveExpectationsAndGoals(expectations: expectations, goals: goals);
+    await _worksheetDao.saveWorksheet(worksheetId: _smartDraftId, answers: smart);
   }
 
   Future<void> _checkAlreadyCompleted() async {
@@ -91,6 +158,13 @@ class _Day1OnboardingScreenState extends State<Day1OnboardingScreen> {
 
   @override
   void dispose() {
+    _draftTimer?.cancel();
+    for (final controller in _draftControllers) {
+      controller.removeListener(_scheduleDraftSave);
+    }
+    // Fire and forget — the DAOs outlive this widget, and the user may be
+    // leaving mid-sentence.
+    unawaited(_saveDrafts());
     _pageController.dispose();
     _expectationsController.dispose();
     _goalsController.dispose();

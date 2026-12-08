@@ -110,6 +110,7 @@
   "dbt_rescue_remove_toast": "구급 꾸러미에서 삭제했어요",
   "dbt_rescue_save": "구급 꾸러미에 저장",
   "dbt_rescue_save_toast": "구급 꾸러미에 저장했어요",
+  "dbt_rescue_open": "보기",
   "dbt_rescue_saved": "구급 꾸러미에 있음",
   "dbt_selected": "선택됨",
   "dbt_show_example": "예시 보기",

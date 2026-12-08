@@ -971,9 +971,13 @@ class _BpdWeekDetailScreenState extends State<BpdWeekDetailScreen> {
                       ),
                     ),
                     const Spacer(),
+                    // Way into the programme's records — the rescue package
+                    // among them. The icon used to be a meditating figure
+                    // labelled like the screen it sits on, which told nobody
+                    // where their saved exercises had gone.
                     IconButton(
-                      icon: const Icon(Icons.self_improvement, color: Colors.white, size: 24),
-                      tooltip: context.l10n.dbt_programme,
+                      icon: const Icon(Icons.inventory_2_outlined, color: Colors.white, size: 24),
+                      tooltip: context.l10n.my_records,
                       onPressed: () => const DbtRecordsRoute().push<void>(context),
                     ),
                     const Padding(

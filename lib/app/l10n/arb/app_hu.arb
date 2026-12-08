@@ -369,6 +369,7 @@
   "dbt_rescue_remove_toast": "Eltávolítva a mentőcsomagból",
   "dbt_rescue_save": "Mentés a mentőcsomagba",
   "dbt_rescue_save_toast": "Mentve a mentőcsomagba",
+  "dbt_rescue_open": "Megnyitás",
   "dbt_rescue_saved": "A mentőcsomagban",
   "dbt_selected": "Kiválasztva",
   "dbt_show_example": "Példa megjelenítése",

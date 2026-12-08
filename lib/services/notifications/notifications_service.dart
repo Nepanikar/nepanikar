@@ -17,10 +17,11 @@ import 'package:nepanikar/services/db/user_settings/user_settings_dao.dart';
 import 'package:nepanikar/services/notifications/app_notification_data_model.dart';
 import 'package:nepanikar/services/notifications/notification_controller.dart';
 import 'package:nepanikar/services/notifications/notification_type.dart';
+import 'package:nepanikar/utils/crashlytics_utils.dart';
 import 'package:nepanikar/utils/registry.dart';
 
 class NotificationsService {
-  const NotificationsService({
+  NotificationsService({
     required this._awesomeNotifications,
     required this._router,
     required this._userSettingsDao,
@@ -29,6 +30,18 @@ class NotificationsService {
   final GoRouter _router;
   final AwesomeNotifications _awesomeNotifications;
   final UserSettingsDao _userSettingsDao;
+
+  /// The tail of the reschedule chain, so two of them never overlap.
+  ///
+  /// [rescheduleNotifications] cancels the whole queue before rebuilding it,
+  /// and the settings-driven notifications carry random ids. Two overlapping
+  /// runs therefore leave duplicates behind: the second one's cancel lands in
+  /// the middle of the first one's creation loop, and what the first creates
+  /// afterwards is never cancelled, so the same daily reminder sits in the
+  /// queue twice. Rescheduling on every cold start made that overlap reachable
+  /// — the startup run is still going when a tap on the home screen asks for
+  /// another — so callers queue up behind each other instead.
+  Future<void>? _rescheduleChain;
 
   static const _basicChannelGroupKey = 'basic_channel_group';
   static const _basicChannelKey = 'basic_channel';
@@ -64,15 +77,22 @@ class NotificationsService {
   /// waits for one of the five screens that happen to call
   /// [rescheduleNotifications].
   ///
-  /// Off the startup path and swallowing its own errors: notifications are not
-  /// worth a slower launch, and certainly not a failed one.
+  /// Off the startup path and catching its own errors: notifications are not
+  /// worth a slower launch, and certainly not a failed one. Reported rather
+  /// than printed — a failure here leaves the queue cancelled but not rebuilt,
+  /// which looks to the user exactly like the bug this reschedule exists to
+  /// fix, and `debugPrint` says nothing a released build can be read from.
   Future<void> _rescheduleOnStartup() async {
     try {
       if (!await isNotificationAllowed) return;
       final locale = await _userSettingsDao.getLocale() ?? initialLocale;
       await rescheduleNotifications(await AppLocalizations.delegate.load(locale));
-    } catch (e) {
-      debugPrint('NOTIFICATION_SERVICE: Could not reschedule on startup: $e');
+    } catch (e, s) {
+      await logExceptionToCrashlytics(
+        e,
+        s,
+        logMessage: 'NOTIFICATION_SERVICE: Could not reschedule on startup',
+      );
     }
   }
 
@@ -146,12 +166,17 @@ class NotificationsService {
   /// Schedules a daily repeating reminder for a single DBT challenge. The
   /// [notificationId] is stable per challenge, so it can be cancelled or
   /// rescheduled on its own via [cancelChallengeReminder].
+  ///
+  /// [preciseAlarm] is read here when the caller does not already know it. A
+  /// reschedule restores every challenge in a loop and passes it in, so the
+  /// platform is asked once instead of once per challenge.
   Future<void> scheduleChallengeReminder({
     required AppLocalizations l10n,
     required int notificationId,
     required String challengeText,
     required int hour,
     required int minute,
+    bool? preciseAlarm,
   }) async {
     final payload = const AppNotificationData(type: NotificationType.challengeReminder).toJson();
     await _awesomeNotifications.cancel(notificationId);
@@ -170,7 +195,7 @@ class NotificationsService {
         second: 0,
         repeats: true,
         allowWhileIdle: true,
-        preciseAlarm: await hasPreciseAlarms,
+        preciseAlarm: preciseAlarm ?? await hasPreciseAlarms,
       ),
     );
     debugPrint(
@@ -234,12 +259,16 @@ class NotificationsService {
 
   /// Re-arms the per-challenge reminders after a blanket cancel, since those are
   /// scheduled individually and would otherwise be silently lost.
-  Future<void> _restoreChallengeReminders(AppLocalizations l10n) async {
+  Future<void> _restoreChallengeReminders(
+    AppLocalizations l10n, {
+    required bool preciseAlarm,
+  }) async {
     if (!registry.isRegistered<BpdChallengeTrackerDao>()) return;
     final challenges = await registry.get<BpdChallengeTrackerDao>().getAll();
     for (final challenge in challenges.where((c) => c.hasReminder)) {
       await scheduleChallengeReminder(
         l10n: l10n,
+        preciseAlarm: preciseAlarm,
         notificationId: challenge.notificationId,
         challengeText: challenge.text,
         hour: challenge.reminderHour!,
@@ -351,8 +380,22 @@ class NotificationsService {
 
   static const _unlockNotificationHour = 9;
 
+  /// Rebuilds the whole notification queue, one run at a time.
+  ///
+  /// Overlapping runs duplicate reminders (see [_rescheduleChain]), so a call
+  /// made while another is in flight waits for it instead of racing it. A run
+  /// that fails does not stop the one queued behind it, and the returned future
+  /// still carries this caller's own error — `bpd_landing_screen` relies on
+  /// catching it.
+  Future<void> rescheduleNotifications(AppLocalizations l10n) {
+    final previous = _rescheduleChain?.catchError((_) {}) ?? Future<void>.value();
+    final run = previous.then((_) => _rescheduleNotifications(l10n));
+    _rescheduleChain = run.catchError((_) {});
+    return run;
+  }
+
   /// Schedule notification ahead for 7 days.
-  Future<void> rescheduleNotifications(AppLocalizations l10n) async {
+  Future<void> _rescheduleNotifications(AppLocalizations l10n) async {
     // Cancel all scheduled notifications.
     await cancelAllScheduledNotifications();
 
@@ -369,8 +412,11 @@ class NotificationsService {
       return;
     }
 
+    // Read once: it is a platform call, and it cannot change mid-reschedule.
+    final preciseAlarm = await hasPreciseAlarms;
+
     // ...then bring back the reminders that are not driven by user settings.
-    await _restoreChallengeReminders(l10n);
+    await _restoreChallengeReminders(l10n, preciseAlarm: preciseAlarm);
 
     // Nothing reschedules in the background: this runs when the app is used —
     // programme start, a mood entry, the home screen, notification settings. At
@@ -383,8 +429,6 @@ class NotificationsService {
     // the settings-driven types below add a handful more, so there is room; the
     // whole 49-day programme would not have left any.
     const scheduleAheadDays = 21;
-    // Read once: it is a platform call, and it cannot change mid-reschedule.
-    final preciseAlarm = await hasPreciseAlarms;
     await _scheduleProgrammeUnlockReminders(l10n, scheduleAheadDays, preciseAlarm: preciseAlarm);
     final mindfulnessTapered = await _isMindfulnessModuleOver();
 

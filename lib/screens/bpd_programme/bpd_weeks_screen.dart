@@ -6,6 +6,7 @@ import 'package:nepanikar/app/router/routes.dart';
 import 'package:nepanikar/app/theme/colors.dart';
 import 'package:nepanikar/screens/bpd_programme/bpd_week_detail_screen.dart';
 import 'package:nepanikar/screens/bpd_programme/widgets/bpd_help_button.dart';
+import 'package:nepanikar/screens/bpd_programme/widgets/rescue_package_entry.dart';
 import 'package:nepanikar/screens/bpd_programme/widgets/skill_tree.dart';
 import 'package:nepanikar/screens/main/main_screen.dart';
 import 'package:nepanikar/services/bpd_weeks_data_manager.dart';
@@ -318,6 +319,8 @@ class _BpdWeeksScreenState extends State<BpdWeeksScreen> {
                         child: Column(
                           children: [
                             _buildProgrammeBanner(),
+                            const SizedBox(height: 14),
+                            const RescuePackageEntryCard(),
                             SkillTreePath(nodes: _buildTreeNodes(), onNodeTap: _handleNodeTap),
                           ],
                         ),

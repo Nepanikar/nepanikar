@@ -110,6 +110,7 @@
   "dbt_rescue_remove_toast": "Fjernet fra nødpakken",
   "dbt_rescue_save": "Lagre i nødpakken",
   "dbt_rescue_save_toast": "Lagret i nødpakken",
+  "dbt_rescue_open": "Vis",
   "dbt_rescue_saved": "I nødpakken",
   "dbt_selected": "Valgt",
   "dbt_show_example": "Vis eksempelet",

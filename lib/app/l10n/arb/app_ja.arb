@@ -110,6 +110,7 @@
   "dbt_rescue_remove_toast": "レスキューパックから削除しました",
   "dbt_rescue_save": "レスキューパックに保存",
   "dbt_rescue_save_toast": "レスキューパックに保存しました",
+  "dbt_rescue_open": "表示",
   "dbt_rescue_saved": "レスキューパックに入っています",
   "dbt_selected": "選択済み",
   "dbt_show_example": "例を見る",

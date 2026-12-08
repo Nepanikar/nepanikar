@@ -110,6 +110,7 @@
   "dbt_rescue_remove_toast": "Poistettu hätäpakkauksesta",
   "dbt_rescue_save": "Tallenna hätäpakkaukseen",
   "dbt_rescue_save_toast": "Tallennettu hätäpakkaukseen",
+  "dbt_rescue_open": "Näytä",
   "dbt_rescue_saved": "Hätäpakkauksessa",
   "dbt_selected": "Valittu",
   "dbt_show_example": "Näytä esimerkki",

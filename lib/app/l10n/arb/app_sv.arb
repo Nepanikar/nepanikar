@@ -110,6 +110,7 @@
   "dbt_rescue_remove_toast": "Borttagen från nödpaketet",
   "dbt_rescue_save": "Spara i nödpaketet",
   "dbt_rescue_save_toast": "Sparad i nödpaketet",
+  "dbt_rescue_open": "Visa",
   "dbt_rescue_saved": "I nödpaketet",
   "dbt_selected": "Vald",
   "dbt_show_example": "Visa exemplet",

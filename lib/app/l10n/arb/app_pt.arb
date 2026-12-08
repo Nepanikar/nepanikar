@@ -110,6 +110,7 @@
   "dbt_rescue_remove_toast": "Removido do kit de emergência",
   "dbt_rescue_save": "Guardar no kit de emergência",
   "dbt_rescue_save_toast": "Guardado no kit de emergência",
+  "dbt_rescue_open": "Ver",
   "dbt_rescue_saved": "No kit de emergência",
   "dbt_selected": "Escolhido",
   "dbt_show_example": "Mostrar o exemplo",
