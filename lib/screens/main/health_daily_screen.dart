@@ -88,7 +88,7 @@ class _HealthDailyScreenState extends State<HealthDailyScreen> {
   HealthServiceAccess? _accessStatus;
   DateTime _selectedDate = DateUtils.dateOnly(DateTime.now());
   final Map<HealthDataType, Future<HealthDataPoint?>> _healthData = {};
-  bool permissionsRequested = false;
+  bool _permissionsRequested = false;
 
   @override
   void initState() {
@@ -108,8 +108,8 @@ class _HealthDailyScreenState extends State<HealthDailyScreen> {
   }
 
   Future<void> _load() async {
-    final requestPermissions = !permissionsRequested;
-    permissionsRequested = true;
+    final requestPermissions = !_permissionsRequested;
+    _permissionsRequested = true;
 
     final state = await _healthService.checkAccess(requestIfMissing: requestPermissions);
     if (!mounted) return;

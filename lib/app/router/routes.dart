@@ -176,7 +176,7 @@ const _contactRoutes = <TypedGoRoute<GoRouteData>>[
 ];
 
 const _healthRoutes = <TypedGoRoute<GoRouteData>>[
-  // TypedGoRoute<HealthDataRoute>(path: 'health-data'),
+  TypedGoRoute<HealthDataRoute>(path: 'health-data'),
   TypedGoRoute<HealthDailyRoute>(path: 'health-daily'),
 ];
 

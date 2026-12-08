@@ -90,7 +90,11 @@ class HealthService {
     }
   }
 
-  Future<HealthDataPoint?> getLatestHealthData(HealthDataType type, {DateTime? endDate}) async {
+  Future<HealthDataPoint?> getLatestHealthData(
+    HealthDataType type, {
+    DateTime? endDate,
+    Duration maxLookback = const Duration(days: 30),
+  }) async {
     await _ensureConfigured();
     final now = DateTime.now();
     final date = endDate ?? now;
@@ -98,6 +102,8 @@ class HealthService {
       date.subtract(const Duration(days: 1)),
       date.subtract(const Duration(days: 7)),
       date.subtract(const Duration(days: 30)),
+      date.subtract(const Duration(days: 90)),
+      date.subtract(const Duration(days: 365)),
     ];
 
     List<HealthDataPoint> data = [];

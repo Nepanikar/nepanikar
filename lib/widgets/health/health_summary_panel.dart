@@ -5,7 +5,7 @@ import 'package:nepanikar/app/l10n/ext.dart';
 import 'package:nepanikar/app/theme/colors.dart';
 import 'package:nepanikar/app/theme/fonts.dart';
 import 'package:nepanikar/helpers/color_helpers.dart';
-import 'package:nepanikar/screens/main/health_daily_screen.dart';
+import 'package:nepanikar/screens/main/health_data_screen.dart';
 import 'package:nepanikar/services/health/health_service.dart';
 import 'package:nepanikar/utils/registry.dart';
 
@@ -53,7 +53,7 @@ class _HealthSummaryPanelState extends State<HealthSummaryPanel> {
   }
 
   Future<void> _openDetail() async {
-    await context.push(const HealthDailyRoute().location);
+    await context.push(const HealthDataRoute().location);
     await _load(); // permissions may have been granted on that screen
   }
 
