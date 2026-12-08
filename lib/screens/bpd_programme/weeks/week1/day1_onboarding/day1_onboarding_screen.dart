@@ -65,6 +65,15 @@ class _Day1OnboardingScreenState extends State<Day1OnboardingScreen> {
 
   Timer? _draftTimer;
 
+  /// Whether the fields hold what is stored, and so may be written back.
+  ///
+  /// Both draft stores overwrite their whole record, so a save made before the
+  /// prefill lands replaces real answers with blanks. The listeners are only
+  /// attached afterwards, but [dispose] calls [_saveDrafts] directly: back out
+  /// of the day while the first read is still in flight and the answers are
+  /// gone. Nothing is written until the prefill says the fields are current.
+  bool _draftsReady = false;
+
   UserSettingsDao get _userSettingsDao => registry.get<UserSettingsDao>();
   BpdDaysDao get _bpdDaysDao => registry.get<BpdDaysDao>();
   BpdExpectationsDao get _expectationsDao => registry.get<BpdExpectationsDao>();
@@ -109,6 +118,7 @@ class _Day1OnboardingScreenState extends State<Day1OnboardingScreen> {
       if (text != null && _smartControllers[i].text.isEmpty) _smartControllers[i].text = text;
     }
 
+    _draftsReady = true;
     for (final controller in _draftControllers) {
       controller.addListener(_scheduleDraftSave);
     }
@@ -124,6 +134,7 @@ class _Day1OnboardingScreenState extends State<Day1OnboardingScreen> {
   /// mood, or closing the app, threw the answers away.
   Future<void> _saveDrafts() async {
     _draftTimer?.cancel();
+    if (!_draftsReady) return;
     // Read every field before the first await: the user may be leaving, and by
     // then the controllers can already be disposed.
     final expectations = _expectationsController.text.trim();
