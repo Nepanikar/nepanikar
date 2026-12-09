@@ -109,6 +109,9 @@ class HealthService {
     List<HealthDataPoint> data = [];
     do {
       final startDate = startDates.removeAt(0);
+      if (date.difference(startDate) > maxLookback) {
+        break;
+      }
       data = await _health.getHealthDataFromTypes(
         types: [type],
         startTime: startDate,
@@ -127,7 +130,7 @@ class HealthService {
 
   Future<HealthDataPoint?> getHealthDataOfDay(HealthDataType type, DateTime day) async {
     await _ensureConfigured();
-    final endDate = DateTime(day.year, day.month, day.day, 23, 59, 59);
+    final endDate = DateTime(day.year, day.month, day.day + 1);
     final startDate = DateTime(day.year, day.month, day.day);
 
     if (cumulativeTypes.contains(type)) {
@@ -149,6 +152,28 @@ class HealthService {
         return await getLatestHealthData(type, endDate: endDate);
       }
       return data.lastOrNull;
+    }
+  }
+
+  Future<List<HealthDataPoint>> getHealthDataSeriesOfDay(HealthDataType type, DateTime day) async {
+    await _ensureConfigured();
+    final endDate = DateTime(day.year, day.month, day.day + 1);
+    final startDate = DateTime(day.year, day.month, day.day);
+
+    if (cumulativeTypes.contains(type)) {
+      return await _health.getHealthIntervalDataFromTypes(
+        startDate: startDate,
+        endDate: endDate,
+        types: [type],
+        interval: const Duration(hours: 1).inSeconds,
+      );
+    } else {
+      final data = await _health.getHealthDataFromTypes(
+        types: [type],
+        startTime: startDate,
+        endTime: endDate,
+      );
+      return _health.removeDuplicates(data);
     }
   }
 
@@ -185,7 +210,7 @@ class HealthService {
     return HealthServiceAccess.granted;
   }
 
-  String formatValue(BuildContext context, HealthDataPoint point) => switch (point.value) {
+  static String formatValue(BuildContext context, HealthDataPoint point) => switch (point.value) {
     NumericHealthValue(:final numericValue) =>
       '${numericValue.toStringAsFixed(numericValue % 1 == 0 ? 0 : 1)} ${point.unitString}',
     NutritionHealthValue(:final calories, :final name) =>
@@ -197,7 +222,7 @@ class HealthService {
     final other => other.toString(),
   };
 
-  String formatDate(BuildContext context, DateTime date) {
+  static String formatDate(BuildContext context, DateTime date) {
     final locale = Localizations.localeOf(context).languageCode;
     return DateFormat.yMd(locale).add_Hm().format(date);
   }

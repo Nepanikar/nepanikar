@@ -1,212 +1,119 @@
-// import 'package:go_router/go_router.dart';
-// import 'package:health/health.dart';
-// import 'package:intl/intl.dart';
-// import 'package:material_ui/material_ui.dart';
-// import 'package:nepanikar/services/health/health_service.dart';
-// import 'package:nepanikar/utils/registry.dart';
-// import 'package:nepanikar/widgets/long_tile.dart';
-// import 'package:nepanikar/widgets/nepanikar_button.dart';
-// import 'package:nepanikar/widgets/nepanikar_screen_wrapper.dart';
+import 'package:go_router/go_router.dart';
+import 'package:health/health.dart';
+import 'package:material_ui/material_ui.dart';
+import 'package:nepanikar/app/l10n/ext.dart';
+import 'package:nepanikar/services/health/health_service.dart';
+import 'package:nepanikar/utils/registry.dart';
+import 'package:nepanikar/widgets/health/health_card.dart';
+import 'package:nepanikar/widgets/health/health_section.dart';
+import 'package:nepanikar/widgets/nepanikar_button.dart';
+import 'package:nepanikar/widgets/nepanikar_screen_wrapper.dart';
 
-// part 'health_data_screen.g.dart';
+part 'health_data_screen.g.dart';
 
-// @TypedGoRoute<HealthDataRoute>(path: '/health-data')
-// class HealthDataRoute extends GoRouteData with $HealthDataRoute {
-//   const HealthDataRoute();
+@TypedGoRoute<HealthDataRoute>(path: '/health-data')
+class HealthDataRoute extends GoRouteData with $HealthDataRoute {
+  const HealthDataRoute();
 
-//   @override
-//   Widget build(BuildContext context, _) => const HealthDataScreen();
-// }
+  @override
+  Widget build(BuildContext context, _) => const HealthDataScreen();
+}
 
-// class HealthDataScreen extends StatefulWidget {
-//   const HealthDataScreen({super.key});
+class HealthDataScreen extends StatefulWidget {
+  const HealthDataScreen({super.key});
 
-//   @override
-//   State<HealthDataScreen> createState() => _HealthDataScreenState();
-// }
+  @override
+  State<HealthDataScreen> createState() => _HealthDataScreenState();
+}
 
-// enum _PageState {
-//   checkingSdkStatus,
-//   sdkUnavailableProviderUpdateRequired,
-//   sdkUnavailable,
-//   retryingSdkStatus,
-//   checkingPermissions,
-//   requestingPermissions,
-//   permissionsGranted,
-//   permissionsDenied,
-// }
+List<HealthDataType> _healthDataTypes = [
+  HealthDataType.HEIGHT,
+  HealthDataType.WEIGHT,
+  HealthDataType.BODY_MASS_INDEX,
+  HealthDataType.BODY_FAT_PERCENTAGE,
+  HealthDataType.LEAN_BODY_MASS,
+  HealthDataType.BODY_WATER_MASS,
 
-// class _HealthDataScreenState extends State<HealthDataScreen> {
-//   HealthService get _healthService => registry.get<HealthService>();
+  // these should be calculated as an average over a week or month, not a single value
+  HealthDataType.RESTING_HEART_RATE,
+  HealthDataType.HEART_RATE_VARIABILITY_RMSSD,
+  HealthDataType.BLOOD_PRESSURE_SYSTOLIC,
+  HealthDataType.BLOOD_PRESSURE_DIASTOLIC,
+];
 
-//   late final AppLifecycleListener _appLifecycleListener;
-//   _PageState _pageState = _PageState.checkingSdkStatus;
-//   bool _permissionsRequested = false;
-//   bool _isLoading = false;
-//   final Map<HealthDataType, Future<HealthDataPoint?>> _latestHealthData = {};
+class _HealthDataScreenState extends State<HealthDataScreen> {
+  HealthService get _healthService => registry.get<HealthService>();
 
-//   @override
-//   void initState() {
-//     super.initState();
-//     _appLifecycleListener = AppLifecycleListener(
-//       onResume: () {
-//         _load();
-//       },
-//     );
-//     _load();
-//   }
+  late final AppLifecycleListener _appLifecycleListener;
+  HealthServiceAccess? _accessStatus;
+  final Map<HealthDataType, Future<HealthDataPoint?>> _healthData = {};
+  bool _permissionsRequested = false;
 
-//   @override
-//   void dispose() {
-//     _appLifecycleListener.dispose();
-//     super.dispose();
-//   }
+  @override
+  void initState() {
+    super.initState();
+    _appLifecycleListener = AppLifecycleListener(
+      onResume: () {
+        _load();
+      },
+    );
+    _load();
+  }
 
-//   Future<void> _load() async {
-//     if (_isLoading) return;
-//     _isLoading = true;
+  @override
+  void dispose() {
+    _appLifecycleListener.dispose();
+    super.dispose();
+  }
 
-//     final HealthConnectSdkStatus? healthConnectSdkStatus = await _healthService.health
-//         .getHealthConnectSdkStatus();
-//     if (!mounted) return;
+  Future<void> _load() async {
+    final requestPermissions = !_permissionsRequested;
+    _permissionsRequested = true;
 
-//     switch (healthConnectSdkStatus) {
-//       case null:
-//         setState(() {
-//           _pageState = _PageState.retryingSdkStatus;
-//         });
+    final state = await _healthService.checkAccess(requestIfMissing: requestPermissions);
+    if (!mounted) return;
 
-//       case HealthConnectSdkStatus.sdkUnavailableProviderUpdateRequired:
-//         setState(() {
-//           _pageState = _PageState.sdkUnavailableProviderUpdateRequired;
-//         });
-//       case HealthConnectSdkStatus.sdkUnavailable:
-//         setState(() {
-//           _pageState = _PageState.sdkUnavailable;
-//         });
-//       case HealthConnectSdkStatus.sdkAvailable:
-//         setState(() {
-//           _pageState = _PageState.checkingPermissions;
-//         });
-//         final bool? permissions = await _healthService.hasPermissions();
-//         if (!mounted) return;
+    setState(() {
+      _accessStatus = state;
+      if (_accessStatus == HealthServiceAccess.granted) {
+        _loadData();
+      }
+    });
+  }
 
-//         if (permissions == true) {
-//           setState(() {
-//             _pageState = _PageState.permissionsGranted;
-//           });
-//         } else if (!_permissionsRequested) {
-//           setState(() {
-//             _pageState = _PageState.requestingPermissions;
-//           });
+  Future<void> _loadData() async {
+    for (final type in _healthDataTypes) {
+      _healthData[type] = _healthService.getLatestHealthData(type);
+    }
+  }
 
-//           _permissionsRequested = true;
-//           final bool granted = await _healthService.requestAuthorization();
-//           if (!mounted) return;
-//           setState(() {
-//             _pageState = granted ? _PageState.permissionsGranted : _PageState.permissionsDenied;
-//           });
-//         } else {
-//           setState(() {
-//             _pageState = _PageState.permissionsDenied;
-//           });
-//         }
-//     }
-
-//     if (_pageState == _PageState.permissionsGranted) {
-//       setState(() {
-//         // _latestHealthData.clear();
-//         for (final type in HealthService.types) {
-//           _latestHealthData[type] = _healthService.getLatestHealthData(type);
-//         }
-//       });
-//     }
-
-//     _isLoading = false;
-//   }
-
-//   @override
-//   Widget build(BuildContext context) {
-//     return NepanikarScreenWrapper(
-//       appBarTitle: 'Health Data',
-//       children: [
-//         switch (_pageState) {
-//           _PageState.checkingSdkStatus => const Text('Checking Health Connect SDK status...'),
-//           _PageState.sdkUnavailableProviderUpdateRequired => NepanikarButton.async(
-//             onTapAsync: () async {
-//               await _healthService.health.installHealthConnect();
-//               return await _load();
-//             },
-//             text: 'Install Health Connect',
-//           ),
-//           _PageState.sdkUnavailable => const Text(
-//             'Health Connect SDK is not available on this device.',
-//           ),
-//           // _PageState.sdkAvailable => const Text(
-//           //   'Health Connect SDK is available and ready to use.',
-//           // ),
-//           _PageState.retryingSdkStatus => Column(
-//             children: [
-//               const Text('Unable to determine Health Connect SDK status. Try again?'),
-//               NepanikarButton.async(onTapAsync: _load, text: 'Retry'),
-//             ],
-//           ),
-//           _PageState.requestingPermissions => const Text('Requesting permissions...'),
-//           _PageState.permissionsGranted => Column(
-//             children: HealthService.types.map((type) {
-//               return _buildDataRow(type);
-//             }).toList(),
-//           ),
-//           _PageState.permissionsDenied => const Text(
-//             'Permissions denied. You cannot access health data.',
-//           ),
-//           // TODO: Handle this case.
-//           _PageState.checkingPermissions => const Text('Checking permissions...'),
-//         },
-//       ],
-//     );
-//   }
-
-//   Widget _buildDataRow(HealthDataType type) {
-//     return FutureBuilder<HealthDataPoint?>(
-//       future: _latestHealthData[type],
-//       builder: (context, snapshot) {
-//         final String description;
-//         if (snapshot.connectionState != ConnectionState.done) {
-//           description = 'Loading...';
-//         } else if (snapshot.hasError) {
-//           description = 'Error: ${snapshot.error}';
-//         } else if (snapshot.data == null) {
-//           description = 'No data';
-//         } else {
-//           final point = snapshot.data!;
-//           description =
-//               '${_formatValue(point)} at ${_formatDate(context, point.dateTo)} \n (${point.sourceName})';
-//         }
-//         return LongTile(
-//           text: type.name,
-//           description: description,
-//           image: null,
-//           onTap: null,
-//           trailing: const SizedBox.shrink(), // hides the default arrow: these rows aren't tappable
-//         );
-//       },
-//     );
-//   }
-
-//   String _formatValue(HealthDataPoint point) => switch (point.value) {
-//     NumericHealthValue(:final numericValue) =>
-//       '${numericValue.toStringAsFixed(numericValue % 1 == 0 ? 0 : 1)} ${point.unitString}',
-//     NutritionHealthValue(:final calories, :final name) =>
-//       '${name ?? 'meal'}: ${calories ?? '?'} kcal',
-//     MenstruationFlowHealthValue(:final flow) => flow?.name ?? 'unknown',
-//     SkinTemperatureHealthValue(:final temperatureDelta) =>
-//       '${temperatureDelta >= 0 ? '+' : ''}$temperatureDelta °C vs baseline',
-//     final other => other.toString(),
-//   };
-
-//   String _formatDate(BuildContext context, DateTime date) {
-//     final locale = Localizations.localeOf(context).languageCode;
-//     return DateFormat.yMd(locale).add_Hm().format(date);
-//   }
-// }
+  @override
+  Widget build(BuildContext context) {
+    return NepanikarScreenWrapper(
+      appBarTitle: 'Health Data',
+      children: switch (_accessStatus) {
+        null => [Text(context.l10n.health_checking)],
+        HealthServiceAccess.granted => [
+          HealthCard(
+            content: HealthSection(
+              title: 'Stable Health Data',
+              rows: _healthData.entries.map((e) => (e.key, e.value)),
+            ),
+          ),
+        ],
+        HealthServiceAccess.denied => [Text(context.l10n.health_permissions_denied)],
+        HealthServiceAccess.sdkUnavailableProviderUpdateRequired => [
+          NepanikarButton.async(
+            onTapAsync: () async {
+              await _healthService.health.installHealthConnect();
+              return await _load();
+            },
+            text: context.l10n.health_install_health_connect,
+          ),
+        ],
+        HealthServiceAccess.sdkUnavailable => [Text(context.l10n.health_connect_unavailable)],
+        HealthServiceAccess.unknown => [Text(context.l10n.health_connect_status_unknown)],
+      },
+    );
+  }
+}

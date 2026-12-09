@@ -2,12 +2,11 @@ import 'package:flutter/material.dart';
 import 'package:go_router/go_router.dart';
 import 'package:health/health.dart';
 import 'package:nepanikar/app/l10n/ext.dart';
-import 'package:nepanikar/app/theme/colors.dart';
 import 'package:nepanikar/app/theme/fonts.dart';
-import 'package:nepanikar/helpers/color_helpers.dart';
 import 'package:nepanikar/screens/main/health_data_screen.dart';
 import 'package:nepanikar/services/health/health_service.dart';
 import 'package:nepanikar/utils/registry.dart';
+import 'package:nepanikar/widgets/health/health_card.dart';
 
 class HealthSummaryPanel extends StatefulWidget {
   const HealthSummaryPanel({super.key});
@@ -57,26 +56,26 @@ class _HealthSummaryPanelState extends State<HealthSummaryPanel> {
     await _load(); // permissions may have been granted on that screen
   }
 
-  Widget _buildCard(Widget content) {
-    return DecoratedBox(
-      decoration: BoxDecoration(
-        borderRadius: BorderRadius.circular(16),
-        boxShadow: NepanikarColors.cardShadow(context),
-      ),
-      child: Material(
-        color: longTileColorBasedOnDarkMode(context),
-        borderRadius: BorderRadius.circular(16),
-        clipBehavior: Clip.antiAlias,
-        child: InkWell(
-          onTap: _openDetail,
-          child: Padding(
-            padding: const EdgeInsets.symmetric(vertical: 16, horizontal: 24),
-            child: content,
-          ),
-        ),
-      ),
-    );
-  }
+  // Widget _buildCard(Widget content) {
+  //   return DecoratedBox(
+  //     decoration: BoxDecoration(
+  //       borderRadius: BorderRadius.circular(16),
+  //       boxShadow: NepanikarColors.cardShadow(context),
+  //     ),
+  //     child: Material(
+  //       color: longTileColorBasedOnDarkMode(context),
+  //       borderRadius: BorderRadius.circular(16),
+  //       clipBehavior: Clip.antiAlias,
+  //       child: InkWell(
+  //         onTap: _openDetail,
+  //         child: Padding(
+  //           padding: const EdgeInsets.symmetric(vertical: 16, horizontal: 24),
+  //           child: content,
+  //         ),
+  //       ),
+  //     ),
+  //   );
+  // }
 
   Widget _buildGrid(BuildContext context) {
     return switch (_accessStatus) {
@@ -121,7 +120,7 @@ class _HealthSummaryPanelState extends State<HealthSummaryPanel> {
           description = '-';
         } else {
           final dataPoint = snapshot.data!;
-          description = _healthService.formatValue(context, dataPoint);
+          description = HealthService.formatValue(context, dataPoint);
         }
         return Column(
           crossAxisAlignment: CrossAxisAlignment.start,
@@ -136,6 +135,6 @@ class _HealthSummaryPanelState extends State<HealthSummaryPanel> {
 
   @override
   Widget build(BuildContext context) {
-    return _buildCard(_buildGrid(context));
+    return HealthCard(content: _buildGrid(context), onTap: _openDetail);
   }
 }

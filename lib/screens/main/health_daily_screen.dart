@@ -3,11 +3,10 @@ import 'package:health/health.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:nepanikar/app/l10n/app_localizations.dart';
 import 'package:nepanikar/app/l10n/ext.dart';
-import 'package:nepanikar/app/theme/colors.dart';
-import 'package:nepanikar/app/theme/fonts.dart';
 import 'package:nepanikar/services/health/health_service.dart';
 import 'package:nepanikar/utils/registry.dart';
-import 'package:nepanikar/widgets/long_tile.dart';
+import 'package:nepanikar/widgets/health/health_card.dart';
+import 'package:nepanikar/widgets/health/health_section.dart';
 import 'package:nepanikar/widgets/nepanikar_button.dart';
 import 'package:nepanikar/widgets/nepanikar_date_picker.dart';
 import 'package:nepanikar/widgets/nepanikar_screen_wrapper.dart';
@@ -22,7 +21,12 @@ class HealthDailyRoute extends GoRouteData with $HealthDailyRoute {
   Widget build(BuildContext context, _) => const HealthDailyScreen();
 }
 
-typedef _HealthGroup = ({String Function(AppLocalizations l10n) title, List<HealthDataType> types});
+typedef _HealthGroup = ({
+  String Function(AppLocalizations l10n) title,
+  List<HealthDataType> types,
+  HealthDataType? chartType,
+  Color? chartColor,
+});
 
 final List<_HealthGroup> _healthGroups = [
   (
@@ -38,6 +42,8 @@ final List<_HealthGroup> _healthGroups = [
       HealthDataType.SLEEP_OUT_OF_BED,
       HealthDataType.SLEEP_UNKNOWN,
     ],
+    chartType: null,
+    chartColor: null,
   ),
   (
     title: (l10n) => l10n.health_group_activity,
@@ -46,6 +52,8 @@ final List<_HealthGroup> _healthGroups = [
       HealthDataType.DISTANCE_DELTA,
       HealthDataType.ACTIVE_ENERGY_BURNED,
     ],
+    chartType: HealthDataType.STEPS,
+    chartColor: Colors.blue,
   ),
   (
     title: (l10n) => l10n.health_group_heart,
@@ -58,6 +66,8 @@ final List<_HealthGroup> _healthGroups = [
       HealthDataType.BLOOD_OXYGEN,
       HealthDataType.RESPIRATORY_RATE,
     ],
+    chartType: HealthDataType.HEART_RATE,
+    chartColor: Colors.red,
   ),
   (
     title: (l10n) => l10n.health_group_body,
@@ -71,6 +81,8 @@ final List<_HealthGroup> _healthGroups = [
       HealthDataType.BODY_TEMPERATURE,
       HealthDataType.SKIN_TEMPERATURE,
     ],
+    chartType: null,
+    chartColor: null,
   ),
 ];
 
@@ -88,6 +100,7 @@ class _HealthDailyScreenState extends State<HealthDailyScreen> {
   HealthServiceAccess? _accessStatus;
   DateTime _selectedDate = DateUtils.dateOnly(DateTime.now());
   final Map<HealthDataType, Future<HealthDataPoint?>> _healthData = {};
+  final Map<HealthDataType, Future<List<HealthDataPoint>>> _healthChartData = {};
   bool _permissionsRequested = false;
 
   @override
@@ -126,6 +139,14 @@ class _HealthDailyScreenState extends State<HealthDailyScreen> {
     for (final type in HealthService.types) {
       _healthData[type] = _healthService.getHealthDataOfDay(type, _selectedDate);
     }
+    for (final group in _healthGroups) {
+      if (group.chartType != null) {
+        _healthChartData[group.chartType!] = _healthService.getHealthDataSeriesOfDay(
+          group.chartType!,
+          _selectedDate,
+        );
+      }
+    }
   }
 
   @override
@@ -157,10 +178,17 @@ class _HealthDailyScreenState extends State<HealthDailyScreen> {
     final grouped = _healthGroups.expand((group) => group.types).toSet();
     final groups = <_HealthGroup>[
       for (final group in _healthGroups)
-        (title: group.title, types: group.types.where(HealthService.types.contains).toList()),
+        (
+          title: group.title,
+          types: group.types.where(HealthService.types.contains).toList(),
+          chartType: group.chartType,
+          chartColor: group.chartColor,
+        ),
       (
         title: (l10n) => l10n.health_group_other,
         types: HealthService.types.where((type) => !grouped.contains(type)).toList(),
+        chartType: null,
+        chartColor: null,
       ),
     ];
 
@@ -168,8 +196,17 @@ class _HealthDailyScreenState extends State<HealthDailyScreen> {
       _buildDatePicker(),
       for (final group in groups)
         if (group.types.isNotEmpty) ...[
-          _GroupHeader(title: group.title(context.l10n)),
-          for (final type in group.types) _buildDataRow(type),
+          // _GroupHeader(title: group.title(context.l10n)),
+          // for (final type in group.types) _buildDataRow(type),
+          HealthCard(
+            content: HealthSection(
+              title: group.title(context.l10n),
+              rows: group.types.map((type) => (type, _healthData[type]!)),
+              chartData: group.chartType != null
+                  ? (group.chartType!, _healthChartData[group.chartType!]!, group.chartColor!)
+                  : null,
+            ),
+          ),
         ],
     ];
   }
@@ -191,60 +228,60 @@ class _HealthDailyScreenState extends State<HealthDailyScreen> {
     );
   }
 
-  Widget _buildDataRow(HealthDataType type) {
-    return FutureBuilder<HealthDataPoint?>(
-      future: _healthData[type],
-      builder: (context, snapshot) {
-        String description;
-        if (snapshot.connectionState != ConnectionState.done) {
-          description = context.l10n.health_loading;
-        } else if (snapshot.hasError) {
-          description = context.l10n.health_error(snapshot.error.toString());
-        } else if (snapshot.data == null) {
-          description = context.l10n.health_no_data;
-        } else {
-          final point = snapshot.data!;
-          final date = _healthService.formatDate(context, point.dateTo);
-          description = context.l10n.health_value_at(
-            date,
-            point.sourceName,
-            _healthService.formatValue(context, point),
-          );
-          if (!DateUtils.isSameDay(point.dateTo, _selectedDate)) {
-            description = context.l10n.health_value_from(date, description);
-          }
-        }
-        return LongTile(
-          text: type.name,
-          description: description,
-          image: null,
-          onTap: null,
-          trailing: const SizedBox.shrink(), // hides the default arrow: these rows aren't tappable
-        );
-      },
-    );
-  }
+  // Widget _buildDataRow(HealthDataType type) {
+  //   return FutureBuilder<HealthDataPoint?>(
+  //     future: _healthData[type],
+  //     builder: (context, snapshot) {
+  //       String description;
+  //       if (snapshot.connectionState != ConnectionState.done) {
+  //         description = context.l10n.health_loading;
+  //       } else if (snapshot.hasError) {
+  //         description = context.l10n.health_error(snapshot.error.toString());
+  //       } else if (snapshot.data == null) {
+  //         description = context.l10n.health_no_data;
+  //       } else {
+  //         final point = snapshot.data!;
+  //         final date = HealthService.formatDate(context, point.dateTo);
+  //         description = context.l10n.health_value_at(
+  //           date,
+  //           point.sourceName,
+  //           HealthService.formatValue(context, point),
+  //         );
+  //         if (!DateUtils.isSameDay(point.dateTo, _selectedDate)) {
+  //           description = context.l10n.health_value_from(date, description);
+  //         }
+  //       }
+  //       return LongTile(
+  //         text: type.name,
+  //         description: description,
+  //         image: null,
+  //         onTap: null,
+  //         trailing: const SizedBox.shrink(), // hides the default arrow: these rows aren't tappable
+  //       );
+  //     },
+  //   );
+  // }
 }
 
-class _GroupHeader extends StatelessWidget {
-  const _GroupHeader({required this.title});
+// class _GroupHeader extends StatelessWidget {
+//   const _GroupHeader({required this.title});
 
-  final String title;
+//   final String title;
 
-  @override
-  Widget build(BuildContext context) {
-    final isDarkMode = Theme.of(context).brightness == Brightness.dark;
-    // Same colouring as the home screen's section title.
-    final color = isDarkMode ? Colors.white : NepanikarColors.primary(context);
+//   @override
+//   Widget build(BuildContext context) {
+//     final isDarkMode = Theme.of(context).brightness == Brightness.dark;
+//     // Same colouring as the home screen's section title.
+//     final color = isDarkMode ? Colors.white : NepanikarColors.primary(context);
 
-    return Semantics(
-      header: true,
-      child: Padding(
-        padding: const EdgeInsets.only(top: 16),
-        child: Row(
-          children: [Text(title, style: NepanikarFonts.title3.copyWith(color: color))],
-        ),
-      ),
-    );
-  }
-}
+//     return Semantics(
+//       header: true,
+//       child: Padding(
+//         padding: const EdgeInsets.only(top: 16),
+//         child: Row(
+//           children: [Text(title, style: NepanikarFonts.title3.copyWith(color: color))],
+//         ),
+//       ),
+//     );
+//   }
+// }
