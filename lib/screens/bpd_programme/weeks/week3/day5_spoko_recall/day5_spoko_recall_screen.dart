@@ -104,7 +104,6 @@ class _Week3Day5SpokoRecallScreenState extends State<Week3Day5SpokoRecallScreen>
                   Day5RecallPage(onNext: _goToNextPage),
                   DayCompletionPage(
                     dayNumber: 5,
-                    // TODO: schválit autorem — zdroj u Dne 5 závěrečnou větu nemá.
                     summary:
                         'Když dovednosti nezabírají, bývá to tělo, ne slabá '
                         'vůle. Spánek, jídlo, pohyb a léčba jsou základ, na '

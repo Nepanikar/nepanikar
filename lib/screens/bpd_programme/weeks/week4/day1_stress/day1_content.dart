@@ -38,7 +38,6 @@ const day1NotWeaknessBody =
 const day1VideoUrl = 'https://youtu.be/gNY1u33-_uw?si=ZBszT5qnBdwEZJU4';
 
 /// Ours — the source has no closing line for this day.
-// TODO: schválit autorem
 const day1CompletionText =
     'Víš teď, kdy je stres běžnou součástí života a kdy se z něj stává distres. '
     'Tenhle týden bude o tom, jak zvládnout ty nejtěžší chvíle.';

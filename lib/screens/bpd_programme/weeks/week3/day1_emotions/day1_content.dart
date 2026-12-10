@@ -198,7 +198,6 @@ const day1MythExerciseHelp =
     'všechny — stačí ty, které se tě týkají. Co napíšeš, zůstane uložené.';
 const day1MythFieldLabel = 'Moje věta, která mýtus boří:';
 
-// TODO: schválit autorem — zdroj u Dne 1 závěrečnou větu nemá.
 const day1CompletionText =
     'Prošel/a jsi si, co emoční regulace je, k čemu jednotlivé emoce slouží '
     'a proč je jejich zvládání někdy tak těžké. Slovník emocí máš uložený '

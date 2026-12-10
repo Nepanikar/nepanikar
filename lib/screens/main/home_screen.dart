@@ -23,6 +23,7 @@ import 'package:nepanikar/utils/registry.dart';
 import 'package:nepanikar/widgets/contacts/quick_help_button.dart';
 import 'package:nepanikar/widgets/home_tile.dart';
 import 'package:nepanikar/widgets/mood/mood_picker.dart';
+import 'package:nepanikar_contacts_gen/nepanikar_contacts_gen.dart';
 
 class HomeScreen extends StatelessWidget {
   const HomeScreen({super.key});
@@ -41,6 +42,14 @@ class HomeScreen extends StatelessWidget {
     SystemChrome.setSystemUIOverlayStyle(
       const SystemUiOverlayStyle(statusBarBrightness: Brightness.light),
     );
+
+    // This is used temporarily until DBT programme is fully translated including the videos etc.
+    final locale = Localizations.localeOf(context);
+    final isCzOrSk = [
+      NepanikarLanguages.cs.languageCode,
+      NepanikarLanguages.sk.languageCode,
+    ].contains(locale.languageCode);
+
     final modules = <HomeTile>[
       HomeTile(
         text: context.l10n.depression,
@@ -67,11 +76,12 @@ class HomeScreen extends StatelessWidget {
         image: Assets.illustrations.modules.eatingDisorder.svg(colorFilter: colorFilter),
         location: const EatingDisorderRoute().location,
       ),
-      HomeTile(
-        text: context.l10n.dbt_programme,
-        image: Assets.illustrations.modules.dbt.svg(colorFilter: colorFilter),
-        location: const BpdLandingScreenRoute().location,
-      ),
+      if (isCzOrSk)
+        HomeTile(
+          text: context.l10n.dbt_programme,
+          image: Assets.illustrations.modules.dbt.svg(colorFilter: colorFilter),
+          location: const BpdLandingScreenRoute().location,
+        ),
       HomeTile(
         text: context.l10n.my_records,
         image: Assets.illustrations.modules.myRecords.svg(colorFilter: colorFilter),

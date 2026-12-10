@@ -44,13 +44,11 @@ const day2NotFor =
 
 /// Ours. The source promises "tři klíčové dovednosti" then lists two — UZNÁVÁM
 /// arrives on Day 5. We keep the promise by saying where the third is (OQ-12).
-// TODO: schválit autorem
 const day2ThirdSkillNote =
     'Dvě z nich — STOP a TIPS — si ukážeme dnes. Třetí, UZNÁVÁM, na tebe čeká '
     've dni 5.';
 
 /// Ours — a quiet way into the app's existing crisis contacts (OQ-5).
-// TODO: schválit autorem
 const day2CrisisLinkLabel = 'Když je toho moc právě teď — tady je pomoc';
 
 // ── STOP ────────────────────────────────────────────────────────────────────
@@ -115,7 +113,6 @@ const day2TipsLetters = <(String, String, String)>[
 /// Cold-water immersion with breath-holding slows the heart and intense exercise
 /// can be compensatory; this app also ships an eating-disorder and a self-harm
 /// module, so it reaches exactly the people those two are not neutral for.
-// TODO: schválit autorem
 const day2TipsCautionTitle = 'Kdy zvolit jinou techniku';
 const day2TipsCaution =
     'Ochlazení se zadržením dechu a intenzivní cvičení výrazně zapojují tělo. '
@@ -129,7 +126,6 @@ const day2PmrInvitation = 'Pojďme si teď společně vyzkoušet progresivní sv
 const day2PmrVideoUrl = 'https://youtu.be/6U3C_uhKfUc?si=A9IQOakEibQEww5l';
 
 /// Ours — the source has no closing line for this day.
-// TODO: schválit autorem
 const day2CompletionText =
     'Máš dva nástroje pro nejtěžší chvíle — STOP na to, aby ses nerozhodl/a '
     'unáhleně, a TIPS na to, když je potřeba začít u těla. Oba najdeš '

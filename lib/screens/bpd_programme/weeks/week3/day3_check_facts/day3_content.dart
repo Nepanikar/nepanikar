@@ -55,9 +55,6 @@ const day3WorksheetLead =
 
 const day3WorksheetTitle = 'OVĚŘOVÁNÍ FAKTŮ';
 
-// TODO: schválit autorem — u tohoto worksheetu zdroj příklad nemá (na rozdíl
-// od Dne 2). Příklad níže je náš návrh v tónu autorky, aby uživatel neviděl
-// deset prázdných polí bez vodítka; text čeká na schválení.
 const day3WorksheetExample = <(String, String)>[
   ('1. Emoce, kterou chci změnit', 'Úzkost, hodně silná — asi 8 z 10.'),
   (
@@ -122,7 +119,6 @@ const day3WorksheetSections = <(String, List<(String, String)>)>[
   ),
 ];
 
-// TODO: schválit autorem — zdroj u Dne 3 závěrečnou větu nemá.
 const day3CompletionText =
     'Zkusil/a jsi rozebrat jednu situaci na fakta a na to, co sis o ní '
     'myslel/a. Tohle je dovednost, která se zlepšuje opakováním — worksheet '

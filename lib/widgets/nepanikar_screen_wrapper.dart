@@ -60,12 +60,6 @@ class _NepanikarScreenWrapperState extends State<NepanikarScreenWrapper> {
   /// the main bar it takes no selected index.
   BottomNavigationBarItem _navItem(BuildContext context, int tab) {
     switch (tab) {
-      case bpdTabIndex:
-        return buildBottomNavigationBarItem(
-          svgIconPath: Assets.icons.calendarEvent.path,
-          label: 'DBT',
-          context: context,
-        );
       case 1:
         return buildBottomNavigationBarItem(
           svgIconPath: Assets.icons.calendarEvent.path,
@@ -154,10 +148,7 @@ class _NepanikarScreenWrapperState extends State<NepanikarScreenWrapper> {
           ? StreamBuilder<bool>(
               stream: registry.get<UserSettingsDao>().bpdProgrammeUnlockedStream,
               builder: (context, snapshot) {
-                // Same gate as the main bar: the DBT tab is absent until the
-                // access code is entered. `initIndex` is a route index, so the
-                // tap has to map the visible position back through the list.
-                final visibleTabs = (snapshot.data ?? false) ? mainTabs : tabsWithoutBpd;
+                const visibleTabs = mainTabs;
                 return BottomNavigationBar(
                   items: [for (final tab in visibleTabs) _navItem(context, tab)],
                   showUnselectedLabels: true,

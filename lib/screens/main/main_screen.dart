@@ -24,17 +24,8 @@ class MainPageExtra {
   int initIndex;
 }
 
-/// Index of the DBT tab within [mainTabs].
-///
-/// Tab indices are also route indices and are what `MainPageExtra.initIndex`
-/// means, so they must not shift when a tab is hidden.
-const bpdTabIndex = 2;
-
 /// Every tab, in bar order. Index == the value `MainPageExtra.initIndex` takes.
-const mainTabs = [0, 1, bpdTabIndex, 3, 4];
-
-/// The bar as seen before the DBT programme is unlocked.
-const tabsWithoutBpd = [0, 1, 3, 4];
+const mainTabs = [0, 1, 3, 4];
 
 class MainScreen extends StatefulWidget {
   const MainScreen({super.key, this.extra});
@@ -61,7 +52,6 @@ class _MainScreenState extends State<MainScreen> {
     return <Widget>[
       const HomeScreen(),
       const MyRecordsScreen(showBottomNavbar: false),
-      _BpdLandingNavigator(onDismissed: _leaveBpdTab),
       ContactsScreen(countryContacts: countryContacts),
       const SettingsScreen(),
     ];
@@ -106,14 +96,6 @@ class _MainScreenState extends State<MainScreen> {
         _selectedIndex = newIndex;
       });
     }
-  }
-
-  /// Leaves the DBT tab once its landing screen is dismissed.
-  ///
-  /// Home, rather than the tab they came from, because that is where the
-  /// landing screen's own "Možná později" and the programme's exit button go.
-  void _leaveBpdTab() {
-    if (_selectedIndex == bpdTabIndex) _onItemTapped(0);
   }
 
   void _onItemTapped(int index) {
