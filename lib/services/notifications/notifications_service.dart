@@ -3,6 +3,7 @@ import 'dart:convert';
 import 'dart:math' as math;
 
 import 'package:awesome_notifications/awesome_notifications.dart';
+import 'package:awesome_notifications_schedules/awesome_notifications_schedules.dart';
 import 'package:go_router/go_router.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:nepanikar/app/l10n/app_localizations.dart';
@@ -164,14 +165,16 @@ class NotificationsService {
         badge: 1,
         payload: {nestedPayloadKey: jsonEncode(payload)},
       ),
-      schedule: NotificationCalendar(
-        hour: hour,
-        minute: minute,
-        second: 0,
-        repeats: true,
-        allowWhileIdle: true,
-        preciseAlarm: await hasPreciseAlarms,
-      ),
+      extensions: [
+        NotificationCalendar(
+          hour: hour,
+          minute: minute,
+          second: 0,
+          repeats: true,
+          allowWhileIdle: true,
+          preciseAlarm: await hasPreciseAlarms,
+        ),
+      ],
     );
     debugPrint(
       'NOTIFICATION_SERVICE: Scheduled challenge reminder id "$notificationId" '
@@ -229,7 +232,7 @@ class NotificationsService {
       'NOTIFICATION_SERVICE: Cancelling all scheduled notifications and resetting the badge count.',
     );
     await _awesomeNotifications.resetGlobalBadge();
-    await _awesomeNotifications.cancelAllSchedules();
+    await AwesomeNotificationsSchedules().cancelAllSchedules();
   }
 
   /// Re-arms the per-challenge reminders after a blanket cancel, since those are
@@ -330,11 +333,13 @@ class NotificationsService {
           // `fromDate` leaves both of these off, unlike the main constructor:
           // without them an unlock reminder is an inexact alarm that Doze holds
           // until the phone is next used.
-          schedule: NotificationCalendar.fromDate(
-            date: fireAt,
-            allowWhileIdle: true,
-            preciseAlarm: preciseAlarm,
-          ),
+          extensions: [
+            NotificationCalendar.fromDate(
+              date: fireAt,
+              allowWhileIdle: true,
+              preciseAlarm: preciseAlarm,
+            ),
+          ],
         );
         debugPrint(
           'NOTIFICATION_SERVICE: Scheduled unlock reminder for week '
@@ -444,11 +449,13 @@ class NotificationsService {
         );
         await _awesomeNotifications.createNotification(
           content: notificationContent,
-          schedule: NotificationCalendar.fromDate(
-            date: scheduledDate,
-            allowWhileIdle: true,
-            preciseAlarm: preciseAlarm,
-          ),
+          extensions: [
+            NotificationCalendar.fromDate(
+              date: scheduledDate,
+              allowWhileIdle: true,
+              preciseAlarm: preciseAlarm,
+            ),
+          ],
         );
       }
     }

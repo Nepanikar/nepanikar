@@ -18,7 +18,6 @@ import 'package:nepanikar/screens/home/self_harm/self_harm_screen.dart';
 import 'package:nepanikar/screens/home/suicidal_thoughts/suicidal_thoughts_screen.dart';
 import 'package:nepanikar/services/db/my_records/mood_track_dao.dart';
 import 'package:nepanikar/services/db/my_records/mood_track_model.dart';
-import 'package:nepanikar/services/db/user_settings/user_settings_dao.dart';
 import 'package:nepanikar/services/notifications/notifications_service.dart';
 import 'package:nepanikar/utils/registry.dart';
 import 'package:nepanikar/widgets/contacts/quick_help_button.dart';
@@ -32,8 +31,6 @@ class HomeScreen extends StatelessWidget {
 
   NotificationsService get _notificationsService => registry.get<NotificationsService>();
 
-  UserSettingsDao get _userSettingsDao => registry.get<UserSettingsDao>();
-
   @override
   Widget build(BuildContext context) {
     final currentTheme = Theme.of(context);
@@ -44,7 +41,6 @@ class HomeScreen extends StatelessWidget {
     SystemChrome.setSystemUIOverlayStyle(
       const SystemUiOverlayStyle(statusBarBrightness: Brightness.light),
     );
-    final bpdLocation = const BpdLandingScreenRoute().location;
     final modules = <HomeTile>[
       HomeTile(
         text: context.l10n.depression,
@@ -74,7 +70,7 @@ class HomeScreen extends StatelessWidget {
       HomeTile(
         text: context.l10n.dbt_programme,
         image: Assets.illustrations.modules.dbt.svg(colorFilter: colorFilter),
-        location: bpdLocation,
+        location: const BpdLandingScreenRoute().location,
       ),
       HomeTile(
         text: context.l10n.my_records,
@@ -152,28 +148,16 @@ class HomeScreen extends StatelessWidget {
               ),
               Padding(
                 padding: const EdgeInsets.only(left: 24, right: 24, bottom: 20),
-                // The DBT programme is a closed pilot: until someone enters the
-                // code in Settings its tile is absent, not greyed out. A locked
-                // tile would still advertise it.
-                child: StreamBuilder<bool>(
-                  stream: _userSettingsDao.bpdProgrammeUnlockedStream,
-                  builder: (context, snapshot) {
-                    final visibleModules = (snapshot.data ?? false)
-                        ? modules
-                        : modules.where((tile) => tile.location != bpdLocation).toList();
-                    return GridView.count(
-                      shrinkWrap: true,
-                      primary: false,
-                      crossAxisCount:
-                          (MediaQuery.of(context).size.width / context.tabletMaxColumnWidth)
-                              .floor()
-                              .clamp(2, 6),
-                      crossAxisSpacing: context.isSmallScreen ? 12 : 16,
-                      mainAxisSpacing: context.isSmallScreen ? 12 : 16,
-                      childAspectRatio: context.isSmallScreen ? 1.4 : 1.2,
-                      children: visibleModules,
-                    );
-                  },
+                child: GridView.count(
+                  shrinkWrap: true,
+                  primary: false,
+                  crossAxisCount: (MediaQuery.of(context).size.width / context.tabletMaxColumnWidth)
+                      .floor()
+                      .clamp(2, 6),
+                  crossAxisSpacing: context.isSmallScreen ? 12 : 16,
+                  mainAxisSpacing: context.isSmallScreen ? 12 : 16,
+                  childAspectRatio: context.isSmallScreen ? 1.4 : 1.2,
+                  children: modules,
                 ),
               ),
             ],

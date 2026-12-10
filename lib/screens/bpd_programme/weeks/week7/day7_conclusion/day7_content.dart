@@ -131,10 +131,3 @@ const day7StudyHeading = 'Skvělá práce k dokončení průvodce! 🎉';
 const day7StudyThanks =
     'Děkujeme za veškerý čas a úsilí při nácviku dovedností v uplynulých '
     '7 týdnech.';
-const day7StudyStepLabel = 'Poslední a zásadní krok';
-const day7StudyAsk =
-    'Vyplnění závěrečného zhodnocení je nezbytnou podmínkou celého výzkumného '
-    'projektu. Bez tvé zpětné vazby zůstane studie neúplná a data nebude možné '
-    'propojit. Zabere to jen pár minut, ale pro úspěch pilotu je to klíčové.';
-const day7StudyFormIntro = 'Prosíme o dokončení programu zde:';
-const day7StudyFormButton = 'Vyplnit závěrečný dotazník';

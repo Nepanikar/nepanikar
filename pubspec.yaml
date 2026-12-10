@@ -8,7 +8,8 @@ environment:
 
 dependencies:
   auto_size_text: ^3.0.0
-  awesome_notifications: ^0.12.0
+  awesome_notifications: ^1.0.0
+  awesome_notifications_schedules: ^1.0.0
   collection: ^1.19.0
   csv: ^8.0.0
   cupertino_icons: ^2.0.0

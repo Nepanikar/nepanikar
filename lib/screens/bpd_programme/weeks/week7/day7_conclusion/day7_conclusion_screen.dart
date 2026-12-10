@@ -2,14 +2,12 @@ import 'package:go_router/go_router.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:nepanikar/app/l10n/ext.dart';
 import 'package:nepanikar/app/theme/colors.dart';
-import 'package:nepanikar/screens/bpd_programme/bpd_research.dart';
 import 'package:nepanikar/screens/bpd_programme/weeks/week7/day7_conclusion/day7_content.dart';
 import 'package:nepanikar/screens/bpd_programme/widgets/chat/chat_day_page.dart';
 import 'package:nepanikar/screens/bpd_programme/widgets/chat/chat_messages.dart';
 import 'package:nepanikar/screens/bpd_programme/widgets/day_flow_header.dart';
 import 'package:nepanikar/screens/bpd_programme/widgets/day_page_base.dart';
 import 'package:nepanikar/screens/bpd_programme/widgets/day_page_memory.dart';
-import 'package:nepanikar/screens/bpd_programme/widgets/external_link_button.dart';
 import 'package:nepanikar/screens/bpd_programme/widgets/structured_worksheet.dart';
 import 'package:nepanikar/screens/bpd_programme/widgets/week_completion_page.dart';
 import 'package:nepanikar/screens/contacts/region_contacts_screen.dart';
@@ -345,26 +343,6 @@ class Week7Day7StudyPage extends StatelessWidget {
           ),
           const SizedBox(height: 12),
           Text(day7StudyThanks, style: TextStyle(fontSize: 14, height: 1.55, color: bodyColor)),
-          if (hasBpdResearchExitForm) ...[
-            const SizedBox(height: 22),
-            const SectionHeader(
-              icon: Icons.assignment_turned_in_outlined,
-              title: day7StudyStepLabel,
-            ),
-            const SizedBox(height: 12),
-            Text(day7StudyAsk, style: TextStyle(fontSize: 14, height: 1.55, color: bodyColor)),
-            const SizedBox(height: 16),
-            Text(
-              day7StudyFormIntro,
-              style: TextStyle(fontSize: 14, height: 1.55, color: bodyColor),
-            ),
-            const SizedBox(height: 10),
-            const ExternalLinkButton(
-              label: day7StudyFormButton,
-              url: bpdResearchExitFormUrl,
-              icon: Icons.assignment_outlined,
-            ),
-          ],
           const SizedBox(height: 16),
         ],
       ),

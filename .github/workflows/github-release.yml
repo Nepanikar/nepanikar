@@ -5,7 +5,7 @@ on:
   workflow_dispatch: # can be triggered manually
 
 env:
-  flutter_version: '3.50.1'
+  flutter_version: '3.50.2'
   CI: false
   CM_KEYSTORE_PATH: 'nepanikar_debug.keystore'
   CM_KEYSTORE_PASSWORD: 'android'
