@@ -164,7 +164,7 @@ class _SmartGoalFieldsState extends State<SmartGoalFields> {
             ),
             focusedBorder: OutlineInputBorder(
               borderRadius: BorderRadius.circular(12),
-              borderSide: BorderSide(color: NepanikarColors.accent(context), width: 2),
+              borderSide: BorderSide(color: primaryColor, width: 2),
             ),
             contentPadding: const EdgeInsets.all(13),
           ),

@@ -1,3 +1,4 @@
+import 'package:cupertino_ui/cupertino_ui.dart';
 import 'package:flutter_localizations/flutter_localizations.dart' as flutter_localizations;
 import 'package:go_router/go_router.dart';
 import 'package:material_ui/material_ui.dart';
@@ -75,7 +76,7 @@ class Nepanikar extends StatelessWidget {
                       AppLocalizations.delegate,
                       GlobalMaterialLocalizations.delegate,
                       flutter_localizations.GlobalWidgetsLocalizations.delegate,
-                      flutter_localizations.GlobalCupertinoLocalizations.delegate,
+                      GlobalCupertinoLocalizations.delegate,
                     ],
                     supportedLocales: AppLocalizations.supportedLocales,
                     locale: locale,

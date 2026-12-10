@@ -31,11 +31,7 @@ class Day2CompletionPage extends StatelessWidget {
                             color: primaryColor.withValues(alpha: 0.15),
                             shape: BoxShape.circle,
                           ),
-                          child: Icon(
-                            Icons.nightlight_round,
-                            size: 58,
-                            color: NepanikarColors.accent(context),
-                          ),
+                          child: Icon(Icons.nightlight_round, size: 58, color: primaryColor),
                         ),
                         Container(
                           width: 38,
@@ -70,7 +66,7 @@ class Day2CompletionPage extends StatelessWidget {
                       style: TextStyle(
                         fontSize: 28,
                         fontWeight: FontWeight.bold,
-                        color: NepanikarColors.accent(context),
+                        color: primaryColor,
                       ),
                     ),
                     const SizedBox(height: 16),
@@ -98,7 +94,7 @@ class Day2CompletionPage extends StatelessWidget {
               child: ElevatedButton(
                 onPressed: onComplete,
                 style: ElevatedButton.styleFrom(
-                  backgroundColor: NepanikarColors.ctaBackground(context),
+                  backgroundColor: primaryColor,
                   foregroundColor: Colors.white,
                   shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(16)),
                   elevation: 2,

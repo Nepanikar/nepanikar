@@ -15,6 +15,7 @@ class NonJudgmentalExamples extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final isDarkMode = Theme.of(context).brightness == Brightness.dark;
+    final primaryColor = Theme.of(context).primaryColor;
 
     return Column(
       crossAxisAlignment: CrossAxisAlignment.start,
@@ -25,7 +26,7 @@ class NonJudgmentalExamples extends StatelessWidget {
             fontSize: 13,
             fontWeight: FontWeight.w700,
             letterSpacing: 1.2,
-            color: NepanikarColors.accent(context),
+            color: primaryColor,
           ),
         ),
         const SizedBox(height: 12),
@@ -172,15 +173,11 @@ class _SmartGoalReminderState extends State<SmartGoalReminder> {
         children: [
           Row(
             children: [
-              Icon(Icons.track_changes, color: NepanikarColors.accent(context), size: 20),
+              Icon(Icons.track_changes, color: primaryColor, size: 20),
               const SizedBox(width: 8),
               Text(
                 'Tvůj SMART cíl',
-                style: TextStyle(
-                  fontSize: 14,
-                  fontWeight: FontWeight.bold,
-                  color: NepanikarColors.accent(context),
-                ),
+                style: TextStyle(fontSize: 14, fontWeight: FontWeight.bold, color: primaryColor),
               ),
             ],
           ),
@@ -220,7 +217,7 @@ class _SmartGoalReminderState extends State<SmartGoalReminder> {
             child: TextButton(
               onPressed: () => context.push(const MyGoalsRoute().location),
               style: TextButton.styleFrom(
-                foregroundColor: NepanikarColors.accent(context),
+                foregroundColor: primaryColor,
                 padding: const EdgeInsets.symmetric(horizontal: 4),
               ),
               child: Text(
