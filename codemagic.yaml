@@ -221,6 +221,5 @@ workflows:
           echo "Remote Mac is ready. Connect using Codemagic's SSH/VNC access details."
            sleep 3000
     artifacts:
-      - screenshots/*.png
-      - screenshots/**/*.png
+      - screenshots/**
 
