@@ -159,3 +159,35 @@ workflows:
       google_play:
         credentials: $GCLOUD_SERVICE_ACCOUNT_CREDENTIALS
         track: alpha
+        
+  remote_mac_simulator:
+    name: Remote Mac - Simulator GUI
+    <<: *instance
+    environment:
+      <<: *env_versions
+    scripts:
+      - *get_packages
+      - *run_build_runner
+      - *run_contacts_build_runner
+      - *generate_localization
+      - name: Prepare Flutter iOS artifacts
+        script: |
+          flutter precache --ios
+      - name: Install iOS CocoaPods dependencies
+        script: |
+          find . -name "Podfile" -execdir pod install \;
+      - name: Open Simulator and Terminal
+        script: |
+          mkdir -p "$CM_BUILD_DIR/screenshots"
+          open -a Terminal
+          open -a Simulator
+          echo "Simulator is open. In Simulator, choose File > Open Simulator and select a device."
+          echo "In Terminal, run: cd \"$CM_BUILD_DIR\" && flutter devices && flutter run -d <DEVICE_ID>"
+      - name: Keep remote Mac available for VNC session
+        script: |
+          echo "Remote Mac is ready. Connect using Codemagic's SSH/VNC access details."
+          sleep 1800
+    artifacts:
+      - screenshots/*.png
+      - screenshots/**/*.png
+
