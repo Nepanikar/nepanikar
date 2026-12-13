@@ -159,3 +159,79 @@ workflows:
       google_play:
         credentials: $GCLOUD_SERVICE_ACCOUNT_CREDENTIALS
         track: alpha
+        
+  remote_mac_simulator:
+    name: Remote Mac - Simulator GUI
+    <<: *instance
+    inputs:
+      session_minutes:
+        description: Select remote Mac session duration
+        type: choice
+        options:
+          - "10"
+          - "20"
+          - "30"
+          - "40"
+        default: "30"
+    environment:
+      <<: *env_versions
+    scripts:
+      - *get_packages
+      - *run_build_runner
+      - *run_contacts_build_runner
+      - *generate_localization
+      - name: Prepare Flutter iOS artifacts
+        script: |
+          flutter precache --ios
+      - name: Install iOS CocoaPods dependencies
+        script: |
+          find . -name "Podfile" -execdir pod install \;
+      - name: Open Device Hub and Terminal
+        script: |
+          mkdir -p "$CM_BUILD_DIR/screenshots"
+
+          DEVICE_HUB_APP="$(xcode-select -p)/../Applications/DeviceHub.app"
+
+          if [ -d "$DEVICE_HUB_APP" ]; then
+            open "$DEVICE_HUB_APP"
+          else
+            echo "Device Hub not found: $DEVICE_HUB_APP"
+          fi
+
+          # Create a command file that opens in the Mac Terminal GUI
+          cat > "$CM_BUILD_DIR/Remote-Mac-Instructions.command" <<EOF
+          #!/bin/bash
+          cd "$CM_BUILD_DIR"
+
+          clear
+          echo "=========================================="
+          echo "       REMOTE MAC - FLUTTER SIMULATOR"
+          echo "=========================================="
+          echo ""
+          echo "1. Select your device in Device Hub."
+          echo ""
+          echo "2. List available devices:"
+          echo "   flutter devices"
+          echo ""
+          echo "3. Run your application:"
+          echo "   flutter run -d DEVICE_ID"
+          echo ""
+          echo "4. Screenshots directory:"
+          echo "   $CM_BUILD_DIR/screenshots"
+          echo ""
+          echo "=========================================="
+          echo ""
+          exec /bin/bash -l
+          EOF
+
+          chmod +x "$CM_BUILD_DIR/Remote-Mac-Instructions.command"
+          open "$CM_BUILD_DIR/Remote-Mac-Instructions.command"
+      - name: Keep remote Mac available
+        script: |
+          SESSION_MINUTES="${{ inputs.session_minutes }}"
+          SESSION_SECONDS=$((SESSION_MINUTES * 60))
+          echo "Remote Mac session: ${SESSION_MINUTES} minutes"
+          sleep "$SESSION_SECONDS"
+    artifacts:
+      - screenshots/**
+
