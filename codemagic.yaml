@@ -164,15 +164,15 @@ workflows:
     name: Remote Mac - Simulator GUI
     <<: *instance
     inputs:
-    session_minutes:
-      description: How long should the remote Mac session last?
-      type: choice
-      default: "30"
-      options:
-        - "10"
-        - "20"
-        - "30"
-        - "40"
+      session_minutes:
+        description: Select remote Mac session duration
+        type: choice
+        options:
+          - "10"
+          - "20"
+          - "30"
+          - "40"
+        default: "30"
     environment:
       <<: *env_versions
     scripts:
