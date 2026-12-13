@@ -176,17 +176,50 @@ workflows:
       - name: Install iOS CocoaPods dependencies
         script: |
           find . -name "Podfile" -execdir pod install \;
-      - name: Open Simulator and Terminal
+      - name: Open Device Hub and Terminal
         script: |
           mkdir -p "$CM_BUILD_DIR/screenshots"
-          open -a Terminal
-          open -a Simulator
-          echo "Simulator is open. In Simulator, choose File > Open Simulator and select a device."
-          echo "In Terminal, run: cd \"$CM_BUILD_DIR\" && flutter devices && flutter run -d <DEVICE_ID>"
+
+          DEVICE_HUB_APP="$(xcode-select -p)/../Applications/DeviceHub.app"
+
+          if [ -d "$DEVICE_HUB_APP" ]; then
+            open "$DEVICE_HUB_APP"
+          else
+            echo "Device Hub not found: $DEVICE_HUB_APP"
+          fi
+
+          # Create a command file that opens in the Mac Terminal GUI
+          cat > "$CM_BUILD_DIR/Remote-Mac-Instructions.command" <<EOF
+          #!/bin/bash
+          cd "$CM_BUILD_DIR"
+
+          clear
+          echo "=========================================="
+          echo "       REMOTE MAC - FLUTTER SIMULATOR"
+          echo "=========================================="
+          echo ""
+          echo "1. Select your device in Device Hub."
+          echo ""
+          echo "2. List available devices:"
+          echo "   flutter devices"
+          echo ""
+          echo "3. Run your application:"
+          echo "   flutter run -d DEVICE_ID"
+          echo ""
+          echo "4. Screenshots directory:"
+          echo "   $CM_BUILD_DIR/screenshots"
+          echo ""
+          echo "=========================================="
+          echo ""
+          exec /bin/bash -l
+          EOF
+
+          chmod +x "$CM_BUILD_DIR/Remote-Mac-Instructions.command"
+          open "$CM_BUILD_DIR/Remote-Mac-Instructions.command"
       - name: Keep remote Mac available for VNC session
         script: |
           echo "Remote Mac is ready. Connect using Codemagic's SSH/VNC access details."
-          sleep 1800
+           sleep 3000
     artifacts:
       - screenshots/*.png
       - screenshots/**/*.png
