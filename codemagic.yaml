@@ -163,6 +163,16 @@ workflows:
   remote_mac_simulator:
     name: Remote Mac - Simulator GUI
     <<: *instance
+    inputs:
+    session_minutes:
+      description: How long should the remote Mac session last?
+      type: choice
+      default: "30"
+      options:
+        - "10"
+        - "20"
+        - "30"
+        - "40"
     environment:
       <<: *env_versions
     scripts:
@@ -216,10 +226,12 @@ workflows:
 
           chmod +x "$CM_BUILD_DIR/Remote-Mac-Instructions.command"
           open "$CM_BUILD_DIR/Remote-Mac-Instructions.command"
-      - name: Keep remote Mac available for VNC session
+      - name: Keep remote Mac available
         script: |
-          echo "Remote Mac is ready. Connect using Codemagic's SSH/VNC access details."
-           sleep 3000
+          SESSION_MINUTES="${{ inputs.session_minutes }}"
+          SESSION_SECONDS=$((SESSION_MINUTES * 60))
+          echo "Remote Mac session: ${SESSION_MINUTES} minutes"
+          sleep "$SESSION_SECONDS"
     artifacts:
       - screenshots/**
 
