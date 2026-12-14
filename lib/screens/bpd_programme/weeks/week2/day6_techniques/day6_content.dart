@@ -12,7 +12,7 @@ const week2Day6Techniques = <TechniqueData>[
     title: 'Skenování těla',
     shortDescription: 'Najdi napětí v těle a nech ho uvolnit',
     detailParagraphs: [
-      'Při nádechu vnímáš, jak vzduch vstupuje do těla, při výdechu si '
+      'Při nádechu vnímáš, jak vzduch vstupuje do těla, při výdechu si ' +
           'uvědomuješ, kde v těle cítíš napětí, a necháváš ho uvolnit.',
     ],
     videoUrl: 'https://youtu.be/U_XJAe_Vx8k?si=kJWHSAKu_N08B4ud',
@@ -32,8 +32,7 @@ const week2Day6Techniques = <TechniqueData>[
     title: 'Všímavé jezení',
     shortDescription: 'Jíš pomalu a všímáš si chutí, vůní i textury',
     detailParagraphs: [
-      'Jíš pomalu a všímáš si chutí, vůní, textury i toho, jak se cítíš při '
-          'jídle.',
+      'Jíš pomalu a všímáš si chutí, vůní, textury i toho, jak se cítíš při ' + 'jídle.',
     ],
   ),
   TechniqueData(
@@ -51,7 +50,7 @@ const week2Day6Techniques = <TechniqueData>[
     title: 'Všech pět pohromadě',
     shortDescription: 'Ukotvení v pěti smyslech',
     detailParagraphs: [
-      'Ukotvení v pěti smyslech – zaměříš se na to, co právě teď vidíš, slyšíš, '
+      'Ukotvení v pěti smyslech – zaměříš se na to, co právě teď vidíš, slyšíš, ' +
           'cítíš čichem, chutnáš a vnímáš dotekem.',
     ],
   ),

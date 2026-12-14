@@ -287,7 +287,7 @@ class _Day1OnboardingScreenState extends State<Day1OnboardingScreen> {
       ),
       child: Row(
         children: [
-          Icon(Icons.check_circle, size: 18, color: NepanikarColors.accent(context)),
+          Icon(Icons.check_circle, size: 18, color: primaryColor),
           const SizedBox(width: 10),
           Expanded(
             child: Text(
@@ -303,7 +303,7 @@ class _Day1OnboardingScreenState extends State<Day1OnboardingScreen> {
           TextButton(
             onPressed: () => _pageController.jumpToPage(_smartWorksheetPage),
             style: TextButton.styleFrom(
-              foregroundColor: NepanikarColors.accent(context),
+              foregroundColor: primaryColor,
               padding: const EdgeInsets.symmetric(horizontal: 8),
               minimumSize: const Size(0, 36),
               tapTargetSize: MaterialTapTargetSize.shrinkWrap,

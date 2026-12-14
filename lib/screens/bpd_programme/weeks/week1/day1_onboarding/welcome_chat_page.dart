@@ -1,10 +1,8 @@
 import 'package:material_ui/material_ui.dart';
 import 'package:nepanikar/app/l10n/ext.dart';
 import 'package:nepanikar/app/theme/colors.dart';
-import 'package:nepanikar/screens/bpd_programme/bpd_research.dart';
 import 'package:nepanikar/screens/bpd_programme/widgets/chat/chat_day_page.dart';
 import 'package:nepanikar/screens/bpd_programme/widgets/chat/chat_messages.dart';
-import 'package:nepanikar/screens/bpd_programme/widgets/external_link_button.dart';
 import 'package:nepanikar/services/db/bpd/bpd_user_profile_model.dart';
 import 'package:nepanikar/services/db/user_settings/user_settings_dao.dart';
 import 'package:nepanikar/utils/registry.dart';
@@ -171,40 +169,6 @@ class _Day1WelcomeChatPageState extends State<Day1WelcomeChatPage> {
             ),
           ],
         ),
-        // Ours, not the author's copy — the pilot did not exist when she wrote the
-        // introduction. One step before the name form: read after the programme is
-        // explained, before anyone has invested anything. Facts: bpd_research.dart.
-        const ChatStep(
-          messages: [
-            ChatBotBubble(
-              showAvatar: true,
-              text:
-                  'Ještě jedna věc, než začneme. Tento průvodce je zatím v pilotním '
-                  'testování — vznikl na Psychologickém ústavu Filozofické fakulty '
-                  'Masarykovy univerzity a právě teď ověřujeme, jak funguje v praxi.',
-            ),
-            ChatBotBubble(
-              text:
-                  'Součástí je krátký vstupní dotazník, vyplnění zabere 7–10 minut. '
-                  'Zároveň v něm potvrdíte souhlas s účastí ve výzkumu. Na konci '
-                  'sedmi týdnů Vás v aplikaci čeká krátké závěrečné zhodnocení.',
-            ),
-            ChatRichMessage(
-              child: ExternalLinkButton(
-                label: 'Otevřít vstupní dotazník',
-                url: bpdResearchEntryFormUrl,
-                icon: Icons.assignment_outlined,
-              ),
-            ),
-            ChatBotBubble(
-              showAvatar: true,
-              text:
-                  'Účast je zcela dobrovolná a můžete ji kdykoli bez udání důvodu '
-                  'ukončit. S dotazy se můžete obrátit na Kláru Pytelovou na adrese '
-                  '$bpdResearchContactEmail.',
-            ),
-          ],
-        ),
         ChatStep(
           buttonLabel: context.l10n.dbt_save_and_continue,
           enabled: _formValid,
@@ -264,7 +228,7 @@ class _Day1WelcomeChatPageState extends State<Day1WelcomeChatPage> {
               ),
               focusedBorder: OutlineInputBorder(
                 borderRadius: BorderRadius.circular(10),
-                borderSide: BorderSide(color: NepanikarColors.accent(context), width: 2),
+                borderSide: BorderSide(color: primaryColor, width: 2),
               ),
               contentPadding: const EdgeInsets.symmetric(horizontal: 12, vertical: 12),
             ),

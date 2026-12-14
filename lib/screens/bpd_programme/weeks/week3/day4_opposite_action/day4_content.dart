@@ -63,7 +63,6 @@ const day4SmallStepsBody =
     'k náročnějším. Cvičení a opakování ti pomohou získat kontrolu nad '
     'reakcemi a emoce se postupně zmírní.';
 
-// TODO: schválit autorem — zdroj u Dne 4 závěrečnou větu nemá.
 const day4CompletionText =
     'Dnes bylo jen na čtení — žádné cvičení, žádné vyplňování. Opačná akce '
     'funguje ve třech rovinách a nejlépe se učí na malých, bezpečných '

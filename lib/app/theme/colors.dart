@@ -113,8 +113,6 @@ class NepanikarColors {
   /// [success] is a signal colour — as a large filled circle repeated down
   /// the tree it read as garish next to the purple palette. This is a muted
   /// green tuned to sit with [defaultPrimary] and [secondary].
-  // TODO: schválit autorem – v brand paletě zelená neexistuje, tento odstín
-  // je navržený, ne schválený.
   static const progressGreen = Color(0xff429464);
   static const deleteButton = Color(0xff964A4A);
   static const info = Color(0xffFEC786);
