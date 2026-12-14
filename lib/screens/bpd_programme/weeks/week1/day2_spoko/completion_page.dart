@@ -67,7 +67,7 @@ class Day2CompletionPage extends StatelessWidget {
                       style: TextStyle(
                         fontSize: 28,
                         fontWeight: FontWeight.bold,
-                        color: primaryColor,
+                        color: isDarkMode ? Colors.white : primaryColor,
                       ),
                     ),
                     const SizedBox(height: 16),

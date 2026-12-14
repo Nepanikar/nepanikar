@@ -118,7 +118,7 @@ class _Day1WelcomeChatPageState extends State<Day1WelcomeChatPage> {
                   'však nutnou podmínkou. Průvodce obsahuje zejména praktická cvičení, ale '
                   'i jednoduchá vysvětlení různých souvisejících jevů, které se mohou v '
                   'našich životech objevovat. Jeho plnění zabere v průměru 5-20 minut '
-                  'denně.',
+                  'denně. Doporučujeme neprocházet více dní naráz, aby každý den zbylo dost času na vstřebání nových informací a případné začlenění do svého života.',
             ),
             ChatStatsRow(
               stats: [

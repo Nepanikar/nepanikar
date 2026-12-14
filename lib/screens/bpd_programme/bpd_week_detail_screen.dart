@@ -620,6 +620,7 @@ class _BpdWeekDetailScreenState extends State<BpdWeekDetailScreen> {
   /// "zamčeno" on its own reads as a punishment and this is just a date.
   Future<void> _showNotYetOpenDialog(BpdDayProgress dayProgress) async {
     final content = _getDayContent(dayProgress.dayNumber);
+    final isDarkMode = Theme.of(context).brightness == Brightness.dark;
     await showDialog<void>(
       context: context,
       builder: (context) => AlertDialog(
@@ -637,6 +638,7 @@ class _BpdWeekDetailScreenState extends State<BpdWeekDetailScreen> {
         actions: [
           TextButton(
             onPressed: () => Navigator.of(context).pop(),
+            style: isDarkMode ? TextButton.styleFrom(foregroundColor: Colors.white) : null,
             child: Text(context.l10n.dbt_understood),
           ),
         ],
@@ -649,6 +651,7 @@ class _BpdWeekDetailScreenState extends State<BpdWeekDetailScreen> {
   /// rule, and making someone hunt for the day is the friction that stops them.
   Future<void> _showOutOfOrderDialog(int week, int day) async {
     final title = _weekDaysContent[week]?.elementAtOrNull(day - 1)?.title;
+    final isDarkMode = Theme.of(context).brightness == Brightness.dark;
     final shouldGo = await showDialog<bool>(
       context: context,
       builder: (context) => AlertDialog(
@@ -664,10 +667,12 @@ class _BpdWeekDetailScreenState extends State<BpdWeekDetailScreen> {
         actions: [
           TextButton(
             onPressed: () => Navigator.of(context).pop(false),
+            style: isDarkMode ? TextButton.styleFrom(foregroundColor: Colors.white) : null,
             child: Text(context.l10n.dbt_close),
           ),
           FilledButton(
             onPressed: () => Navigator.of(context).pop(true),
+            style: isDarkMode ? FilledButton.styleFrom(foregroundColor: Colors.white) : null,
             child: Text(context.l10n.dbt_go_to_it),
           ),
         ],
