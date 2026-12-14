@@ -54,7 +54,6 @@ part 'bpd_week_detail_screen.g.dart';
 /// (keep in sync with `_weekDaysContent` below).
 const Set<int> kImplementedBpdWeeks = {1, 2, 3, 4, 5, 6, 7};
 
-/// Route type for different day content screens
 enum _DayRouteType {
   regular,
   onboarding,
@@ -133,7 +132,6 @@ class _BpdWeekDetailScreenState extends State<BpdWeekDetailScreen> {
   bool _isLoading = true;
   Timer? _timer;
 
-  // Day content data for each week - based on the BPD program PDF
   final Map<int, List<_DayContentData>> _weekDaysContent = {
     1: [
       const _DayContentData(
@@ -193,7 +191,6 @@ class _BpdWeekDetailScreenState extends State<BpdWeekDetailScreen> {
         routeType: _DayRouteType.week1Day7Reflexe,
       ),
     ],
-    // Week 2 - Všímavost
     2: [
       const _DayContentData(
         title: 'Edukace všímavosti',
@@ -574,7 +571,6 @@ class _BpdWeekDetailScreenState extends State<BpdWeekDetailScreen> {
   void initState() {
     super.initState();
     _loadDaysProgress();
-    // Update timer every second for countdown
     _timer = Timer.periodic(const Duration(seconds: 1), (_) {
       if (mounted) {
         setState(() {});
@@ -648,11 +644,9 @@ class _BpdWeekDetailScreenState extends State<BpdWeekDetailScreen> {
     );
   }
 
-  /// The lesson is open by the calendar, but an earlier one is unfinished.
-  ///
-  /// Offers the way there rather than only refusing: the whole point of the
-  /// rule is that someone behind can catch up, and making them find the day
-  /// themselves is the friction that stops them.
+  /// The lesson is open by the calendar, but an earlier one is unfinished. Offers
+  /// the way there rather than only refusing — catching up is the point of the
+  /// rule, and making someone hunt for the day is the friction that stops them.
   Future<void> _showOutOfOrderDialog(int week, int day) async {
     final title = _weekDaysContent[week]?.elementAtOrNull(day - 1)?.title;
     final shouldGo = await showDialog<bool>(
@@ -703,13 +697,9 @@ class _BpdWeekDetailScreenState extends State<BpdWeekDetailScreen> {
     return null;
   }
 
-  /// Two gates, and they say different things.
-  ///
-  /// The calendar gate is "not yet" — one lesson opens per day and this one's
-  /// day has not come. The sequence gate is "not this one first" — the lesson
-  /// is open, but an earlier one is unfinished, and the programme builds on
-  /// itself. Telling someone "zamčeno" in the second case would be a lie: the
-  /// day is not locked, they are simply not there yet, and they can fix it now.
+  /// Two gates, and they say different things: the calendar gate is "not yet",
+  /// the sequence gate is "not this one first". Saying "zamčeno" for the second
+  /// would be a lie — the day is open, and they can fix it now.
   Future<void> _handleDayTap(BpdDayProgress dayProgress) async {
     if (!dayProgress.isUnlocked() && !dayProgress.isCompleted) {
       await _showNotYetOpenDialog(dayProgress);
@@ -730,7 +720,6 @@ class _BpdWeekDetailScreenState extends State<BpdWeekDetailScreen> {
 
     if (!mounted) return;
 
-    // Show Day Preview Sheet
     final dayContent = _getDayContent(dayProgress.dayNumber);
     if (dayContent == null) return;
 
@@ -751,7 +740,6 @@ class _BpdWeekDetailScreenState extends State<BpdWeekDetailScreen> {
           // below picks — so this is the one place that can record a day as
           // reached. Fire and forget: telemetry never delays the lesson.
           unawaited(_bpdDaysDao.markDayStarted(widget.weekNumber, dayProgress.dayNumber));
-          // Navigate based on route type
           switch (dayContent.routeType) {
             case _DayRouteType.onboarding:
               const Day1OnboardingScreenRoute().push(context).then((_) {
@@ -954,7 +942,6 @@ class _BpdWeekDetailScreenState extends State<BpdWeekDetailScreen> {
       body: SafeArea(
         child: Column(
           children: [
-            // Header
             Container(
               width: double.infinity,
               decoration: BoxDecoration(
@@ -985,9 +972,13 @@ class _BpdWeekDetailScreenState extends State<BpdWeekDetailScreen> {
                       ),
                     ),
                     const Spacer(),
+                    // Way into the programme's records — the rescue package
+                    // among them. The icon used to be a meditating figure
+                    // labelled like the screen it sits on, which told nobody
+                    // where their saved exercises had gone.
                     IconButton(
-                      icon: const Icon(Icons.self_improvement, color: Colors.white, size: 24),
-                      tooltip: context.l10n.dbt_programme,
+                      icon: const Icon(Icons.inventory_2_outlined, color: Colors.white, size: 24),
+                      tooltip: context.l10n.my_records,
                       onPressed: () => const DbtRecordsRoute().push<void>(context),
                     ),
                     const Padding(
@@ -999,7 +990,6 @@ class _BpdWeekDetailScreenState extends State<BpdWeekDetailScreen> {
               ),
             ),
 
-            // Days list
             Expanded(
               child: _isLoading
                   ? const Center(child: CircularProgressIndicator())
@@ -1100,7 +1090,6 @@ class _BpdWeekDetailScreenState extends State<BpdWeekDetailScreen> {
                       ),
                     ),
                     const SizedBox(width: 12),
-                    // Status icon
                     Container(
                       width: 40,
                       height: 40,
@@ -1127,7 +1116,6 @@ class _BpdWeekDetailScreenState extends State<BpdWeekDetailScreen> {
                   ],
                 ),
               ),
-              // Countdown or unlock info
               if (isActive && nextUnlockIn != null && !nextUnlockIn.isNegative)
                 Container(
                   width: double.infinity,
@@ -1195,11 +1183,9 @@ class _BpdWeekDetailScreenState extends State<BpdWeekDetailScreen> {
   }
 }
 
-/// Helper class for day content data
-/// What a day asks of the reader, shown as a chip in the day list.
-///
-/// An enum rather than the label itself: the same nine categories repeat across
-/// all 49 days, and they are the app's words, not the author's copy.
+/// What a day asks of the reader, shown as a chip in the day list. An enum
+/// because the nine categories repeat across all 49 days and are the app's
+/// words, not the author's copy.
 enum _DayActivity {
   education,
   exercise,

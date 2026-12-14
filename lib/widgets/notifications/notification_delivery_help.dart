@@ -46,7 +46,16 @@ class _NotificationDeliveryHelpState extends State<NotificationDeliveryHelp> {
   Future<void> _refresh() async {
     final hasPreciseAlarms = await _notificationsService.hasPreciseAlarms;
     if (!mounted) return;
+    final wasMissing = _hasPreciseAlarms == false;
     setState(() => _hasPreciseAlarms = hasPreciseAlarms);
+    // Granting the permission does not reach the alarms already set: they were
+    // created with `preciseAlarm: false` and stay inexact. Without this the
+    // block below disappears the moment the user comes back — the UI says the
+    // problem is solved — while tonight's reminder is still the one Doze can
+    // hold for hours.
+    if (wasMissing && hasPreciseAlarms) {
+      unawaited(_notificationsService.rescheduleNotifications(context.l10n));
+    }
   }
 
   @override

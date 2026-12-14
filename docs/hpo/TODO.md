@@ -700,6 +700,40 @@ found three things not in this list, all fixed in the same pass:
 
 ---
 
+## Pilot feedback (round 1)
+
+Three reports from the pilot cohort, read against the code on 2026-11-27.
+
+- [x] **PF-01 — "Nothing I wrote was saved."** ✅ Mostly already fixed in #201
+  (2026-09-25): `BpdDayPageMemory` on all 34 day screens, `ReflectionAutosave`,
+  `BpdWorksheetDao`, and the two-pop return from the mood picker
+  (`_leaveAfterSaving`). Testers on a build older than `dev-0.2.266` saw the old
+  behaviour. One real gap remained and is now closed: Week 1 Day 1 wrote the
+  expectations/goals text and the five SMART fields only when the user pressed
+  "next", so leaving mid-page — to record a mood, or by closing the app — threw
+  them away. The day now autosaves them (500 ms debounce; the SMART form is
+  parked in `BpdWorksheetDao` under `week1_day1_smart` until the goal is
+  created). **Ask the pilot users which build they were on.**
+
+- [x] **PF-02 — "I have no idea where to find the rescue package."** ✅ Done
+  2026-11-27. The screen existed but had exactly one general way in: an
+  unlabelled `Icons.self_improvement` in the week-detail app bar, tooltipped
+  with the name of the screen it sat on, leading to a hub whose third tile was
+  the package. `My records` had no DBT tile at all. Now: a named
+  `RescuePackageEntryCard` on the programme home (weeks screen), a DBT tile in
+  `My records` (hidden while the programme is locked, like its tab), the
+  week-detail icon changed to `inventory_2_outlined` tooltipped "my records",
+  and the save toast carries a `dbt_rescue_open` action that opens the package.
+
+- [x] **PF-03 — "Where are the things saved in the lékárnička (STOP, TIPS)?"**
+  ✅ Same fix as PF-02 — the user's word for it is the first-aid kit the save
+  icon draws, while the copy says "záchranný balíček". The entry points now all
+  carry that icon next to the package's own name, so the two metaphors meet.
+  **Open question for the author:** rename the feature to "lékárnička" in the
+  Czech copy? That is a content decision, not a code one.
+
+---
+
 ## Suggested order
 
 1. Resolve D1–D4.

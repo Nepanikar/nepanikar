@@ -368,6 +368,13 @@ class _TechniqueDetailSheet extends StatelessWidget {
                   videoUrl: technique.videoUrl,
                   iconKey: technique.iconKey,
                 ),
+                // Saving is the last thing anyone does in this sheet, and the
+                // confirmation lives behind it. Closing on a save puts the
+                // snackbar and its link where they can be seen; a removal
+                // leaves the sheet open, so the technique can be read on.
+                onToggled: (saved) {
+                  if (saved) Navigator.of(context).pop();
+                },
               ),
             ],
           ),
