@@ -4,7 +4,6 @@ definitions:
   env_versions: &env_versions
     flutter: 3.50.2
     xcode: 27.2
-    cocoapods: default
   artifacts: &artifacts
     - build/**/outputs/bundle/**/*.apk
     - build/**/outputs/bundle/**/*.aab
@@ -58,7 +57,6 @@ definitions:
       name: Set up iOS
       script: |
         xcode-project use-profiles
-        find . -name "Podfile" -execdir pod install \;
         cat /Users/builder/export_options.plist
     - &build_ios
       name: Build iOS
@@ -183,9 +181,6 @@ workflows:
       - name: Prepare Flutter iOS artifacts
         script: |
           flutter precache --ios
-      - name: Install iOS CocoaPods dependencies
-        script: |
-          find . -name "Podfile" -execdir pod install \;
       - name: Open Device Hub and Terminal
         script: |
           mkdir -p "$CM_BUILD_DIR/screenshots"
