@@ -64,36 +64,38 @@ class MyContactsRecordsScreen extends StatelessWidget {
             child: const Icon(Icons.add, color: Colors.white),
           ),
         ),
-        body: StreamBuilder<Map<String, MyContactRecord>>(
-          stream: _myContactsRecordsDao.allRecordsStream,
-          builder: (_, snapshot) {
-            final data = snapshot.data ?? const {};
-            return Stack(
-              children: [
-                const AppBarOverflowContent(appBarDescription: '', isCardStackLayout: false),
-                if (data.isEmpty)
-                  Padding(
-                    padding: EdgeInsets.only(bottom: context.screenHeight * 0.3),
-                    child: const EmptyRecordsStateWidget(),
-                  )
-                else
-                  ListView.builder(
-                    itemCount: data.length,
-                    itemBuilder: (_, index) {
-                      final isLast = index == data.length - 1;
-                      final item = data.entries.elementAt(index);
-                      return Padding(
-                        padding: EdgeInsets.only(
-                          top: 8,
-                          bottom: isLast ? NepanikarSizes.fabBottomPadding + 20 : 0,
-                        ),
-                        child: MyContactTile(id: item.key, record: item.value),
-                      );
-                    },
-                  ),
-              ],
-            );
-          },
+        body: SafeArea(
+          child: StreamBuilder<Map<String, MyContactRecord>>(
+            stream: _myContactsRecordsDao.allRecordsStream,
+            builder: (_, snapshot) {
+              final data = snapshot.data ?? const {};
+              return Stack(
+                children: [
+                  const AppBarOverflowContent(appBarDescription: '', isCardStackLayout: false),
+                  if (data.isEmpty)
+                    Padding(
+                      padding: EdgeInsets.only(bottom: context.screenHeight * 0.3),
+                      child: const EmptyRecordsStateWidget(),
+                    )
+                  else
+                    ListView.builder(
+                      itemCount: data.length,
+                      itemBuilder: (_, index) {
+                        final isLast = index == data.length - 1;
+                        final item = data.entries.elementAt(index);
+                        return Padding(
+                          padding: EdgeInsets.only(
+                            top: 8,
+                            bottom: isLast ? NepanikarSizes.fabBottomPadding + 20 : 0,
+                          ),
+                          child: MyContactTile(id: item.key, record: item.value),
+                        );
+                      },
+                    ),
+                ],
+              );
+            },
+          ),
         ),
       ),
     );

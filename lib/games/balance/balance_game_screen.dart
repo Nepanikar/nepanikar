@@ -92,74 +92,76 @@ class _BalanceGameScreenState extends State<BalanceGameScreen> {
     return Scaffold(
       backgroundColor: backgroundColor,
       appBar: AppBar(),
-      body: Stack(
-        children: [
-          Positioned(
-            top: screen.height * 0.2,
-            left: 1 + (screen.width / 2) - (screen.width * 0.6) / 2,
-            child: Assets.illustrations.games.swing.balanceStand.image(
-              width: screen.width * 0.6,
-              alignment: Alignment.topCenter,
-            ),
-          ),
-          Positioned(
-            // calculate position from top, based on asset width/height size ratio (6.88)
-            top: (screen.height * 0.2) - ((screen.width * 0.8) / 6.88) / 2,
-            left: (screen.width / 2) - (screen.width * 0.8) / 2,
-            child: Transform.rotate(
-              angle: (math.pi / 180) * angle,
-              child: Assets.illustrations.games.swing.balance.svg(width: screen.width * 0.8),
-            ),
-          ),
-          Positioned(
-            bottom: 50,
-            left: 20,
-            child: Material(
-              color: buttonColor,
-              borderRadius: BorderRadius.circular(40),
-              child: InkWell(
-                borderRadius: BorderRadius.circular(40),
-                onTapDown: (e) {
-                  setState(() {
-                    leftButtonActive = true;
-                    rightButtonActive = false;
-                  });
-                },
-                onTapUp: (e) {
-                  setState(() {
-                    leftButtonActive = false;
-                  });
-                },
-                child: const SizedBox(width: 70, height: 70),
+      body: SafeArea(
+        child: Stack(
+          children: [
+            Positioned(
+              top: screen.height * 0.2,
+              left: 1 + (screen.width / 2) - (screen.width * 0.6) / 2,
+              child: Assets.illustrations.games.swing.balanceStand.image(
+                width: screen.width * 0.6,
+                alignment: Alignment.topCenter,
               ),
             ),
-          ),
-          Positioned(
-            bottom: 50,
-            right: 20,
-            child: Material(
-              color: buttonColor,
-              borderRadius: BorderRadius.circular(40),
-              child: InkWell(
-                borderRadius: BorderRadius.circular(40),
-                onTapDown: (e) {
-                  setState(() {
-                    rightButtonActive = true;
-                    leftButtonActive = false;
-                  });
-                },
-                onTapUp: (e) {
-                  setState(() {
-                    rightButtonActive = false;
-                  });
-                },
-                child: const SizedBox(width: 70, height: 70),
+            Positioned(
+              // calculate position from top, based on asset width/height size ratio (6.88)
+              top: (screen.height * 0.2) - ((screen.width * 0.8) / 6.88) / 2,
+              left: (screen.width / 2) - (screen.width * 0.8) / 2,
+              child: Transform.rotate(
+                angle: (math.pi / 180) * angle,
+                child: Assets.illustrations.games.swing.balance.svg(width: screen.width * 0.8),
               ),
             ),
-          ),
-          if (rightButtonActive) const Positioned(bottom: 105, right: 20, child: _HeartSpray()),
-          if (leftButtonActive) const Positioned(bottom: 105, left: 20, child: _HeartSpray()),
-        ],
+            Positioned(
+              bottom: 50,
+              left: 20,
+              child: Material(
+                color: buttonColor,
+                borderRadius: BorderRadius.circular(40),
+                child: InkWell(
+                  borderRadius: BorderRadius.circular(40),
+                  onTapDown: (e) {
+                    setState(() {
+                      leftButtonActive = true;
+                      rightButtonActive = false;
+                    });
+                  },
+                  onTapUp: (e) {
+                    setState(() {
+                      leftButtonActive = false;
+                    });
+                  },
+                  child: const SizedBox(width: 70, height: 70),
+                ),
+              ),
+            ),
+            Positioned(
+              bottom: 50,
+              right: 20,
+              child: Material(
+                color: buttonColor,
+                borderRadius: BorderRadius.circular(40),
+                child: InkWell(
+                  borderRadius: BorderRadius.circular(40),
+                  onTapDown: (e) {
+                    setState(() {
+                      rightButtonActive = true;
+                      leftButtonActive = false;
+                    });
+                  },
+                  onTapUp: (e) {
+                    setState(() {
+                      rightButtonActive = false;
+                    });
+                  },
+                  child: const SizedBox(width: 70, height: 70),
+                ),
+              ),
+            ),
+            if (rightButtonActive) const Positioned(bottom: 105, right: 20, child: _HeartSpray()),
+            if (leftButtonActive) const Positioned(bottom: 105, left: 20, child: _HeartSpray()),
+          ],
+        ),
       ),
     );
   }

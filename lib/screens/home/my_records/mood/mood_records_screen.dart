@@ -76,164 +76,166 @@ class _MoodRecordsScreenState<T extends MoodTrackDao> extends State<MoodRecordsS
 
     return Scaffold(
       appBar: _appBarForPageIndex(_currentPageIndex),
-      body: PageView(
-        controller: _pageController,
-        physics: const NeverScrollableScrollPhysics(),
-        onPageChanged: (index) {
-          setState(() {
-            _currentPageIndex = index;
-          });
-        },
-        children: [
-          /////////////////////////////////////FIRST-VIEW///////////////////////////////////
-          ///                         MOOD STATISTICS                        ///////////////
-          SingleChildScrollView(
-            child: Column(
-              children: [
-                const SizedBox(height: 15),
-                Card(
-                  color: containerColor,
-                  child: Consumer<MoodState>(
-                    builder: (_, provider, child) {
-                      final allMoodTrackData = provider.moodEntries;
-                      final firstMoodTrackDate = allMoodTrackData.firstOrNull?.date;
-                      return Column(
-                        children: [
-                          Padding(
-                            padding: const EdgeInsets.only(top: 10),
-                            child: Text(
-                              context.l10n.mood_chart,
-                              style: NepanikarFonts.bodyBlack.copyWith(
-                                color: textColor,
-                                fontSize: 30,
+      body: SafeArea(
+        child: PageView(
+          controller: _pageController,
+          physics: const NeverScrollableScrollPhysics(),
+          onPageChanged: (index) {
+            setState(() {
+              _currentPageIndex = index;
+            });
+          },
+          children: [
+            /////////////////////////////////////FIRST-VIEW///////////////////////////////////
+            ///                         MOOD STATISTICS                        ///////////////
+            SingleChildScrollView(
+              child: Column(
+                children: [
+                  const SizedBox(height: 15),
+                  Card(
+                    color: containerColor,
+                    child: Consumer<MoodState>(
+                      builder: (_, provider, child) {
+                        final allMoodTrackData = provider.moodEntries;
+                        final firstMoodTrackDate = allMoodTrackData.firstOrNull?.date;
+                        return Column(
+                          children: [
+                            Padding(
+                              padding: const EdgeInsets.only(top: 10),
+                              child: Text(
+                                context.l10n.mood_chart,
+                                style: NepanikarFonts.bodyBlack.copyWith(
+                                  color: textColor,
+                                  fontSize: 30,
+                                ),
                               ),
                             ),
-                          ),
-                          Padding(
-                            padding: const EdgeInsets.symmetric(vertical: 10, horizontal: 24),
-                            child: _buildChartWithFilters(
-                              context,
-                              allMoodTrackData: allMoodTrackData,
-                              firstMoodTrackDate: firstMoodTrackDate,
-                            ),
-                          ),
-                        ],
-                      );
-                    },
-                  ),
-                ),
-                const SizedBox(height: 30),
-                Card(
-                  color: containerColor,
-                  child: Consumer<MoodState>(
-                    builder: (_, provider, child) {
-                      final allMoodTrackData = provider.moodEntries;
-
-                      return Column(
-                        children: [
-                          Padding(
-                            padding: const EdgeInsets.only(top: 10),
-                            child: Text(
-                              context.l10n.mood_heatmap,
-                              style: NepanikarFonts.bodyBlack.copyWith(
-                                color: textColor,
-                                fontSize: 30,
-                              ),
-                            ),
-                          ),
-                          Padding(
-                            padding: const EdgeInsets.symmetric(vertical: 10, horizontal: 24),
-                            child: _createHeatMap(context, moodTracks: allMoodTrackData),
-                          ),
-                        ],
-                      );
-                    },
-                  ),
-                ),
-                const SizedBox(height: 30),
-                ElevatedButton(
-                  onPressed: () => changePage(true),
-                  child: Text(context.l10n.mood_entries),
-                ),
-                const SizedBox(height: 30),
-              ],
-            ),
-          ),
-          /////////////////////////////////////SECOND-VIEW////////////////////////////////
-          ////////                         MOOD ENTRIES                        ///////////////
-          SingleChildScrollView(
-            child: Column(
-              children: [
-                const SizedBox(height: 15),
-                Padding(
-                  padding: const EdgeInsets.symmetric(horizontal: 24),
-                  child: MoodPicker(
-                    onPick: (mood) {
-                      final l10n = context.l10n;
-                      unawaited(_notificationsService.rescheduleNotifications(l10n));
-                    },
-                  ),
-                ),
-                Consumer<MoodState>(
-                  builder: (_, provider, child) {
-                    if (_entryCount > provider.moodEntries.length) {
-                      _entryCount = provider.moodEntries.length;
-                    }
-                    final moodEntries = provider.moodEntries.reversed.take(_entryCount).toList();
-                    return ListView.builder(
-                      shrinkWrap: true,
-                      physics: const NeverScrollableScrollPhysics(),
-                      itemCount: moodEntries.length,
-                      itemBuilder: (context, index) {
-                        final moodEntry = moodEntries[index];
-                        return Padding(
-                          padding: const EdgeInsets.symmetric(vertical: 10, horizontal: 16),
-                          child: MoodEntryCard(
-                            dateTime: DateFormat('d. MMM yyyy, HH:mm').format(moodEntry.date),
-                            moodIcon: moodEntry.mood.icon,
-                            moodDescription: moodEntry.summary ?? '',
-                            onTap: () {
-                              Provider.of<MoodState>(
+                            Padding(
+                              padding: const EdgeInsets.symmetric(vertical: 10, horizontal: 24),
+                              child: _buildChartWithFilters(
                                 context,
-                                listen: false,
-                              ).selectMoodEntry(moodEntry);
-                              context.push(const MoodEntryDetailRoute().location);
-                            },
-                          ),
+                                allMoodTrackData: allMoodTrackData,
+                                firstMoodTrackDate: firstMoodTrackDate,
+                              ),
+                            ),
+                          ],
                         );
                       },
-                    );
-                  },
-                ),
-                Consumer<MoodState>(
-                  builder: (context, provider, child) {
-                    final moodEntriesCount = provider.moodEntries.length;
-                    if (_entryCount < moodEntriesCount) {
-                      return SizedBox(
-                        height: 40,
-                        width: 70,
-                        child: ElevatedButton(
-                          onPressed: () {
-                            setState(() {
-                              _entryCount += 5;
-                            });
-                          },
-                          style: ElevatedButton.styleFrom(
-                            shape: const StadiumBorder(),
-                            padding: EdgeInsets.zero,
-                          ),
-                          child: const Icon(Icons.more_horiz, size: 40),
-                        ),
-                      );
-                    } else {
-                      return const SizedBox();
-                    }
-                  },
-                ),
-              ],
+                    ),
+                  ),
+                  const SizedBox(height: 30),
+                  Card(
+                    color: containerColor,
+                    child: Consumer<MoodState>(
+                      builder: (_, provider, child) {
+                        final allMoodTrackData = provider.moodEntries;
+
+                        return Column(
+                          children: [
+                            Padding(
+                              padding: const EdgeInsets.only(top: 10),
+                              child: Text(
+                                context.l10n.mood_heatmap,
+                                style: NepanikarFonts.bodyBlack.copyWith(
+                                  color: textColor,
+                                  fontSize: 30,
+                                ),
+                              ),
+                            ),
+                            Padding(
+                              padding: const EdgeInsets.symmetric(vertical: 10, horizontal: 24),
+                              child: _createHeatMap(context, moodTracks: allMoodTrackData),
+                            ),
+                          ],
+                        );
+                      },
+                    ),
+                  ),
+                  const SizedBox(height: 30),
+                  ElevatedButton(
+                    onPressed: () => changePage(true),
+                    child: Text(context.l10n.mood_entries),
+                  ),
+                  const SizedBox(height: 30),
+                ],
+              ),
             ),
-          ),
-        ],
+            /////////////////////////////////////SECOND-VIEW////////////////////////////////
+            ////////                         MOOD ENTRIES                        ///////////////
+            SingleChildScrollView(
+              child: Column(
+                children: [
+                  const SizedBox(height: 15),
+                  Padding(
+                    padding: const EdgeInsets.symmetric(horizontal: 24),
+                    child: MoodPicker(
+                      onPick: (mood) {
+                        final l10n = context.l10n;
+                        unawaited(_notificationsService.rescheduleNotifications(l10n));
+                      },
+                    ),
+                  ),
+                  Consumer<MoodState>(
+                    builder: (_, provider, child) {
+                      if (_entryCount > provider.moodEntries.length) {
+                        _entryCount = provider.moodEntries.length;
+                      }
+                      final moodEntries = provider.moodEntries.reversed.take(_entryCount).toList();
+                      return ListView.builder(
+                        shrinkWrap: true,
+                        physics: const NeverScrollableScrollPhysics(),
+                        itemCount: moodEntries.length,
+                        itemBuilder: (context, index) {
+                          final moodEntry = moodEntries[index];
+                          return Padding(
+                            padding: const EdgeInsets.symmetric(vertical: 10, horizontal: 16),
+                            child: MoodEntryCard(
+                              dateTime: DateFormat('d. MMM yyyy, HH:mm').format(moodEntry.date),
+                              moodIcon: moodEntry.mood.icon,
+                              moodDescription: moodEntry.summary ?? '',
+                              onTap: () {
+                                Provider.of<MoodState>(
+                                  context,
+                                  listen: false,
+                                ).selectMoodEntry(moodEntry);
+                                context.push(const MoodEntryDetailRoute().location);
+                              },
+                            ),
+                          );
+                        },
+                      );
+                    },
+                  ),
+                  Consumer<MoodState>(
+                    builder: (context, provider, child) {
+                      final moodEntriesCount = provider.moodEntries.length;
+                      if (_entryCount < moodEntriesCount) {
+                        return SizedBox(
+                          height: 40,
+                          width: 70,
+                          child: ElevatedButton(
+                            onPressed: () {
+                              setState(() {
+                                _entryCount += 5;
+                              });
+                            },
+                            style: ElevatedButton.styleFrom(
+                              shape: const StadiumBorder(),
+                              padding: EdgeInsets.zero,
+                            ),
+                            child: const Icon(Icons.more_horiz, size: 40),
+                          ),
+                        );
+                      } else {
+                        return const SizedBox();
+                      }
+                    },
+                  ),
+                ],
+              ),
+            ),
+          ],
+        ),
       ),
     );
   }
