@@ -1,8 +1,8 @@
 plugins {
     id 'com.android.application'
     id "dev.flutter.flutter-gradle-plugin"
-    id 'com.google.gms.google-services' // FlutterFire: Google services
-    id 'com.google.firebase.crashlytics' // FlutterFire: Crashlytics
+    id 'com.google.gms.google-services'
+    id 'com.google.firebase.crashlytics'
 }
 
 def localProperties = new Properties()
@@ -29,6 +29,7 @@ if (flutterVersionName == null) {
 }
 
 android {
+    namespace 'org.dontpanic'
     compileSdkVersion 37
     ndkVersion flutter.ndkVersion
 
@@ -100,9 +101,4 @@ kotlin {
 
 flutter {
     source '../..'
-}
-
-dependencies {
-    //implementation "org.jetbrains.kotlin:kotlin-stdlib:$kotlin_version"
-    implementation 'androidx.multidex:multidex:2.0.1'
 }

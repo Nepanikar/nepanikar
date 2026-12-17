@@ -23,7 +23,7 @@ dependencies:
   flutter:
     sdk: flutter
   flutter_animate: ^4.5.2
-  flutter_file_dialog: ^3.3.3
+  flutter_file_dialog: ^3.3.6
   flutter_localizations:
     sdk: flutter
   flutter_native_splash: ^2.2.17
