@@ -12,6 +12,7 @@ import 'package:nepanikar/screens/home/my_records/mood/mood_records_screen.dart'
 import 'package:nepanikar/screens/home/my_records/my_records_sleep_track_screen.dart';
 import 'package:nepanikar/widgets/long_tile.dart';
 import 'package:nepanikar/widgets/nepanikar_screen_wrapper.dart';
+import 'package:nepanikar_contacts_gen/nepanikar_contacts_gen.dart';
 import 'package:provider/provider.dart';
 
 part 'my_records_screen.g.dart';
@@ -32,6 +33,12 @@ class MyRecordsScreen extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final colorFilter = svgColorFilterBasedOnDarkMode(context);
+
+    final locale = Localizations.localeOf(context);
+    final isCzOrSk = [
+      NepanikarLanguages.cs.languageCode,
+      NepanikarLanguages.sk.languageCode,
+    ].contains(locale.languageCode);
 
     final modules = <Widget>[
       LongTile(
@@ -70,11 +77,12 @@ class MyRecordsScreen extends StatelessWidget {
       // to everyone: the access-code gate went with "DBT published", and the
       // programme's tab is now always in the navbar, so hiding its records
       // until someone starts would be the odd one out.
-      LongTile(
-        text: context.l10n.dbt_programme,
-        image: Icon(Icons.self_improvement, size: 32, color: svgColorBasedOnDarkMode(context)),
-        onTap: () => context.push(const DbtRecordsRoute().location),
-      ),
+      if (isCzOrSk)
+        LongTile(
+          text: context.l10n.dbt_programme,
+          image: Icon(Icons.self_improvement, size: 32, color: svgColorBasedOnDarkMode(context)),
+          onTap: () => context.push(const DbtRecordsRoute().location),
+        ),
     ];
 
     return NepanikarScreenWrapper(

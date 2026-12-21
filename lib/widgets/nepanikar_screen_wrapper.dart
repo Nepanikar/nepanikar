@@ -66,13 +66,13 @@ class _NepanikarScreenWrapperState extends State<NepanikarScreenWrapper> {
           label: context.l10n.records,
           context: context,
         );
-      case 3:
+      case 2:
         return buildBottomNavigationBarItem(
           svgIconPath: Assets.icons.phone.path,
           label: context.l10n.contacts_module,
           context: context,
         );
-      case 4:
+      case 3:
         return buildBottomNavigationBarItem(
           svgIconPath: Assets.icons.settings.path,
           label: context.l10n.settings,

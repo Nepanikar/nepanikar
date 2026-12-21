@@ -26,6 +26,7 @@ class RelaxationsListScreen extends StatelessWidget {
 
     return NepanikarScreenWrapper(
       appBarTitle: context.l10n.relaxation,
+      showBottomNavbar: true,
       children: [
         LongTile(
           text: 'Relaxace',

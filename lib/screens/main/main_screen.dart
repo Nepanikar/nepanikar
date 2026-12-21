@@ -25,7 +25,7 @@ class MainPageExtra {
 }
 
 /// Every tab, in bar order. Index == the value `MainPageExtra.initIndex` takes.
-const mainTabs = [0, 1, 3, 4];
+const mainTabs = [0, 1, 2, 3];
 
 class MainScreen extends StatefulWidget {
   const MainScreen({super.key, this.extra});

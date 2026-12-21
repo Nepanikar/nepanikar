@@ -32,6 +32,7 @@ class DbtRecordsScreen extends StatelessWidget {
 
     return NepanikarScreenWrapper(
       appBarTitle: context.l10n.dbt_programme,
+      showBottomNavbar: true,
       children: [
         LongTile(
           text: context.l10n.dbt_challenges,

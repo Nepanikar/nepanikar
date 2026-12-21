@@ -35,3 +35,5 @@ include(":app")
 
 // The distribution can be updated with:
 // cd android; ./android/gradlew wrapper --gradle-version 9 --distribution-type bin
+// The latest version of the Android Application plugin can be queried with:
+// curl -fsSL https://dl.google.com/dl/android/maven2/com/android/tools/build/gradle/maven-metadata.xml

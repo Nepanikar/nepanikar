@@ -45,6 +45,10 @@ class BreathingExercisesScreen extends StatelessWidget {
       ),
     ];
 
-    return NepanikarScreenWrapper(appBarTitle: context.l10n.breath, children: modules);
+    return NepanikarScreenWrapper(
+      appBarTitle: context.l10n.breath,
+      showBottomNavbar: true,
+      children: modules,
+    );
   }
 }

@@ -55,6 +55,7 @@ class MyGoalsScreen extends StatelessWidget {
       floatingActionButton: FloatingActionButton.extended(
         onPressed: () => context.push(const SmartGoalFormRoute().location),
         icon: const Icon(Icons.add),
+        backgroundColor: NepanikarColors.primaryColorShade(context, 0.5),
         label: Text(context.l10n.dbt_goal_new),
       ),
       children: [
