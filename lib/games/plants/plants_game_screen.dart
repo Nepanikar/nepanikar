@@ -464,8 +464,7 @@ class SlashFlash {
   int framesLeft = flashDurationFrames;
 
   /// 0..1 progress of the opening sweep.
-  double get sweepProgress =>
-      ((flashDurationFrames - framesLeft) / sweepFrames).clamp(0.0, 1.0);
+  double get sweepProgress => ((flashDurationFrames - framesLeft) / sweepFrames).clamp(0.0, 1.0);
 
   double get opacity => (framesLeft / (flashDurationFrames - sweepFrames)).clamp(0.0, 1.0);
 }
