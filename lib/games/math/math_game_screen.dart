@@ -241,7 +241,7 @@ class _MathGameScreenState extends State<MathGameScreen> {
                                                           Brightness.dark
                                                       ? NepanikarColors.primarySwatch(
                                                           Theme.of(context).primaryColor,
-                                                        ).shade700
+                                                        ).shade100
                                                       : NepanikarColors.primary(context),
                                                   fontWeight: FontWeight.w700,
                                                 ),
@@ -256,7 +256,7 @@ class _MathGameScreenState extends State<MathGameScreen> {
                                                               Brightness.dark
                                                           ? NepanikarColors.primarySwatch(
                                                               Theme.of(context).primaryColor,
-                                                            ).shade700
+                                                            ).shade100
                                                           : NepanikarColors.primary(context),
                                                       BlendMode.srcIn,
                                                     ),
