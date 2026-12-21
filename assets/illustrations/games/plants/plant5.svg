@@ -1,0 +1,94 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 300 1500" width="300" height="1500">
+  <defs>
+    <filter id="shadowDense2" x="-20%" y="-5%" width="140%" height="110%">
+      <feDropShadow dx="-4" dy="4" stdDeviation="3.5" flood-color="#000000" flood-opacity="0.22" />
+    </filter>
+  </defs>
+  <g filter="url(#shadowDense2)">
+    
+    <path d="M 149,1475 
+             C 193,1140 116,640 104.5,45 
+             C 104.5,40 115.5,40 115.5,45 
+             C 134,640 217,1140 181,1475 
+             C 174,1486 156,1486 149,1475 Z" fill="#250945" />
+
+    
+    <path d="M 170,1428 C 148,1398 124,1372 106,1360 C 110,1392 136,1418 170,1428 Z" fill="#250945" />
+
+    
+    <path d="M 173,1382 C 234,1370 282,1316 264,1260 C 246,1210 182,1252 172,1370 Z" fill="#250945" />
+    <path d="M 190,1354 C 216,1316 238,1288 254,1272" fill="none" stroke="#a66eff" stroke-width="4.2" stroke-linecap="round" />
+
+    
+    <path d="M 175,1318 C 110,1330 24,1298 18,1232 C 12,1180 94,1186 175,1302 Z" fill="#250945" />
+    <path d="M 150,1292 C 106,1268 64,1248 40,1234" fill="none" stroke="#a66eff" stroke-width="4.5" stroke-linecap="round" />
+
+    
+    <path d="M 176,1260 C 218,1240 254,1206 246,1178 C 238,1156 198,1180 176,1246 Z" fill="#250945" />
+
+    
+    <path d="M 176,1200 C 124,1190 66,1160 68,1122 C 70,1090 124,1106 176,1186 Z" fill="#250945" />
+    <path d="M 156,1178 C 126,1158 100,1140 82,1126" fill="none" stroke="#a66eff" stroke-width="3.8" stroke-linecap="round" />
+
+    
+    <path d="M 174,1136 C 254,1114 294,1034 256,970 C 222,914 154,974 172,1122 Z" fill="#250945" />
+    <path d="M 186,1104 C 206,1052 222,1012 236,986" fill="none" stroke="#a66eff" stroke-width="4.5" stroke-linecap="round" />
+
+    
+    <path d="M 172,1080 C 142,1060 112,1036 110,1014 C 128,1014 154,1038 173,1070 Z" fill="#250945" />
+
+    
+    <path d="M 167,1004 C 218,988 266,954 260,918 C 254,890 204,912 167,992 Z" fill="#250945" />
+    <path d="M 186,982 C 210,960 232,940 246,926" fill="none" stroke="#a66eff" stroke-width="3.6" stroke-linecap="round" />
+
+    
+    <path d="M 165,960 C 104,946 34,900 38,846 C 42,800 112,826 165,946 Z" fill="#250945" />
+    <path d="M 142,932 C 106,904 74,878 54,854" fill="none" stroke="#a66eff" stroke-width="4.2" stroke-linecap="round" />
+
+    
+    <path d="M 157,848 C 120,828 82,800 84,774 C 86,754 122,772 157,836 Z" fill="#250945" />
+
+    
+    <path d="M 154,800 C 232,778 280,700 246,636 C 214,578 142,630 153,786 Z" fill="#250945" />
+    <path d="M 166,766 C 188,716 208,676 224,650" fill="none" stroke="#a66eff" stroke-width="4.4" stroke-linecap="round" />
+
+    
+    <path d="M 148,726 C 96,716 40,684 42,644 C 44,610 100,626 148,712 Z" fill="#250945" />
+    <path d="M 128,704 C 98,684 72,666 56,650" fill="none" stroke="#a66eff" stroke-width="3.8" stroke-linecap="round" />
+
+    
+    <path d="M 143,646 C 184,628 218,602 212,576 C 206,556 170,578 143,634 Z" fill="#250945" />
+
+    
+    <path d="M 137,568 C 74,564 10,524 14,468 C 18,422 88,438 137,554 Z" fill="#250945" />
+    <path d="M 114,544 C 76,518 46,496 28,476" fill="none" stroke="#a66eff" stroke-width="4.2" stroke-linecap="round" />
+
+    
+    <path d="M 133,505 C 200,484 244,428 220,376 C 198,330 138,370 132,492 Z" fill="#250945" />
+    <path d="M 146,476 C 168,436 188,406 204,386" fill="none" stroke="#a66eff" stroke-width="4" stroke-linecap="round" />
+
+    
+    <path d="M 127,420 C 84,400 40,368 46,338 C 52,314 92,334 127,408 Z" fill="#250945" />
+
+    
+    <path d="M 123,355 C 176,334 216,288 198,246 C 180,210 130,242 122,344 Z" fill="#250945" />
+    <path d="M 134,330 C 152,296 168,270 182,254" fill="none" stroke="#a66eff" stroke-width="3.6" stroke-linecap="round" />
+
+    
+    <path d="M 119,288 C 72,274 26,240 30,206 C 34,178 82,194 119,276 Z" fill="#250945" />
+    <path d="M 102,268 C 76,248 56,230 42,214" fill="none" stroke="#a66eff" stroke-width="3.5" stroke-linecap="round" />
+
+    
+    <path d="M 116,222 C 154,200 192,178 186,154 C 180,134 140,156 116,212 Z" fill="#250945" />
+
+    
+    <path d="M 114,168 C 80,150 46,126 50,104 C 54,86 88,104 115,158 Z" fill="#250945" />
+
+    
+    <path d="M 112,118 C 148,94 184,78 178,56 C 172,38 132,58 112,110 Z" fill="#250945" />
+
+    
+    <path d="M 112,88 C 117,44 139,14 110,8 C 77,2 61,46 108,88 Z" fill="#250945" />
+    <path d="M 107,68 C 105,44 107,26 111,14" fill="none" stroke="#a66eff" stroke-width="3.6" stroke-linecap="round" />
+  </g>
+</svg>
