@@ -54,7 +54,7 @@ class _BalloonsGameScreenState extends State<BalloonsGameScreen> with TickerProv
   void runFrame() {
     final newBalloons = balloons.mapIndexed((i, e) {
       // Init new balloon if outside of view else continue in motion
-      if (e.y < -e.height) {
+      if (e.y < -e.height - 80) {
         final wanted = math.Random().nextDouble() > 0.8;
         return Balloon(
           x: sceneWidth * math.Random().nextDouble(),
@@ -63,12 +63,13 @@ class _BalloonsGameScreenState extends State<BalloonsGameScreen> with TickerProv
           height: e.height,
           speed: minSpeed + (speedMultiplier / fpsMultiplier) * math.Random().nextDouble(),
           wiggleAmount: (wiggleMultiplier / fpsMultiplier) * math.Random().nextDouble(),
-          wiggleSpeed: math.Random().nextDouble() * 0.8,
+          wiggleSpeed: math.Random().nextDouble() * 0.3 + 0.2, // Frequency of wiggle
           lightVariant: math.Random().nextBool(),
+          driftX: (math.Random().nextDouble() - 0.5) * 0.2,
         );
       } else {
         return e.copyWith(
-          x: e.x + e.wiggleAmount * math.sin((e.wiggleSpeed / fpsMultiplier) * elapsed + 100 * i),
+          x: e.x + e.driftX + e.wiggleAmount * math.sin(e.wiggleSpeed * elapsed / 10 + i),
           y: e.y - e.speed,
         );
       }
@@ -90,8 +91,8 @@ class _BalloonsGameScreenState extends State<BalloonsGameScreen> with TickerProv
     setState(() {
       fpsMultiplier = fps / 30;
       minSpeed = (0.01 * size.height) / fpsMultiplier;
-      speedMultiplier = (0.01 * size.height) / fpsMultiplier;
-      wiggleMultiplier = 0.02 * size.height;
+      speedMultiplier = (0.0075 * size.height) / fpsMultiplier;
+      wiggleMultiplier = 0.01 * size.height;
       sceneWidth = size.width;
       sceneHeight = size.height;
       balloons = List.generate(
@@ -105,6 +106,7 @@ class _BalloonsGameScreenState extends State<BalloonsGameScreen> with TickerProv
           wiggleAmount: 0,
           wiggleSpeed: 0,
           lightVariant: math.Random().nextBool(),
+          driftX: 0,
         ),
       );
     });
@@ -257,6 +259,7 @@ class Balloon {
     required this.wiggleAmount,
     required this.wiggleSpeed,
     required this.lightVariant,
+    required this.driftX,
   });
 
   Balloon copyWith({
@@ -268,6 +271,7 @@ class Balloon {
     double? wiggleAmount,
     double? wiggleSpeed,
     bool? lightVariant,
+    double? driftX,
   }) {
     return Balloon(
       x: x ?? this.x,
@@ -278,6 +282,7 @@ class Balloon {
       wiggleAmount: wiggleAmount ?? this.wiggleAmount,
       wiggleSpeed: wiggleSpeed ?? this.wiggleSpeed,
       lightVariant: lightVariant ?? this.lightVariant,
+      driftX: driftX ?? this.driftX,
     );
   }
 
@@ -289,4 +294,5 @@ class Balloon {
   final double wiggleAmount;
   final double wiggleSpeed;
   final bool lightVariant;
+  final double driftX;
 }

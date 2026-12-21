@@ -40,19 +40,18 @@ const topOffset = 50;
 class _PlantsGameScreenState extends State<PlantsGameScreen> with TickerProviderStateMixin {
   late final Timer gameLoop;
   static const numberOfPlants = 6;
+  static const plantVariants = 5;
   late final AnimationController _controller;
   late final double maxSpeed;
-  late final double minDistance;
-  late final double speedMultiplier;
-  late final double wiggleMultiplier;
   late final double fpsMultiplier;
   final double fps = 90;
   List<Plant> plants = [];
   int elapsed = 0;
+  final List<Plant> spawningPlants = [];
   math.Point<double> explosionCoord = const math.Point<double>(0.0, 0.0);
   late math.Point<double> handCoord;
   Slash slash = Slash();
-  bool showHint = true;
+  final List<SlashFlash> cutFlashes = [];
 
   late final double sceneWidth;
   late final double sceneHeight;
@@ -80,29 +79,94 @@ class _PlantsGameScreenState extends State<PlantsGameScreen> with TickerProvider
     return false;
   }
 
-  bool intersect(Plant testedPlant, Slash currentSlash) {
-    return segmentsIntersect(
-      slash.start,
-      slash.limitedEnd,
-      testedPlant.initialPosition,
-      math.Point(testedPlant.x, testedPlant.y),
+  // Closest point to p on line segment ab.
+  math.Point<double> _closestPointOnSegment(
+    math.Point<double> p,
+    math.Point<double> a,
+    math.Point<double> b,
+  ) {
+    final ab = b - a;
+    final lengthSquared = ab.magnitude * ab.magnitude;
+    if (lengthSquared == 0) return a;
+    var t = ((p.x - a.x) * ab.x + (p.y - a.y) * ab.y) / lengthSquared;
+    if (t < 0) t = 0;
+    if (t > 1) t = 1;
+    return a + ab * t;
+  }
+
+  // Distance from point p to line segment ab.
+  double _pointSegmentDistance(math.Point<double> p, math.Point<double> a, math.Point<double> b) {
+    return p.distanceTo(_closestPointOnSegment(p, a, b));
+  }
+
+  // Distance between two line segments.
+  double _segmentDistance(
+    math.Point<double> p1,
+    math.Point<double> q1,
+    math.Point<double> p2,
+    math.Point<double> q2,
+  ) {
+    if (segmentsIntersect(p1, q1, p2, q2)) return 0;
+    return math.min(
+      math.min(_pointSegmentDistance(p1, p2, q2), _pointSegmentDistance(q1, p2, q2)),
+      math.min(_pointSegmentDistance(p2, p1, q1), _pointSegmentDistance(q2, p1, q1)),
     );
+  }
+
+  // The finger is the blade - a plant is cut when the finger trail passes within the
+  // plant's reach, be it a swipe across its lane or a resting touch on its body.
+  bool _fingerHitsPlant(Plant testedPlant) {
+    final touchRadius = math.max(testedPlant.width() * 0.5, sceneWidth * 0.05);
+    final tip = math.Point<double>(testedPlant.x, testedPlant.y);
+    return _segmentDistance(slash.start, slash.end, testedPlant.initialPosition, tip) <=
+        touchRadius;
+  }
+
+  math.Point<double> randomEdgePoint(math.Random random) {
+    final perimeter = 2 * (sceneWidth + sceneHeight);
+    var offset = random.nextDouble() * perimeter;
+    if (offset < sceneWidth) return math.Point(offset, 0.0);
+    offset -= sceneWidth;
+    if (offset < sceneHeight) return math.Point(sceneWidth, offset);
+    offset -= sceneHeight;
+    if (offset < sceneWidth) return math.Point(sceneWidth - offset, sceneHeight);
+    offset -= sceneWidth;
+    return math.Point(0.0, sceneHeight - offset);
   }
 
   Plant generatePlant([math.Point<double>? coord, bool? grown]) {
     var position = const math.Point<double>(0.0, 0.0);
     if (coord == null) {
-      if (math.Random().nextDouble() > 0.5) {
-        position = math.Point(
-          (math.Random().nextDouble() > 0.5) ? sceneWidth : 0,
-          sceneHeight * math.Random().nextDouble(),
-        );
-      } else {
-        position = math.Point(
-          sceneWidth * math.Random().nextDouble(),
-          (math.Random().nextDouble() > 0.5) ? sceneHeight : 0,
-        );
+      final random = math.Random();
+      const spawnAttempts = 24; // random spots tried per spawn
+      const overflowFactor = 1.12; // distance beyond the screen edge
+      const freeRadiusFactor = 2.0; // share of both plant widths kept free
+      final occupied = [...plants.where((e) => e.variant != -1), ...spawningPlants];
+      var bestGap = -double.infinity;
+      var bestPosition = position;
+
+      for (var i = 0; i < spawnAttempts; i++) {
+        final direction = randomEdgePoint(random) - sceneCenter;
+        final candidate = sceneCenter + direction * overflowFactor;
+        final candidateHalfWidth = direction.magnitude * 1.2 * Plant.plantWidthRatio * 0.5;
+        var minFreeGap = double.infinity;
+        for (final other in occupied) {
+          final freeGap =
+              other.initialPosition.distanceTo(candidate) -
+              freeRadiusFactor * (candidateHalfWidth + other.size * Plant.plantWidthRatio * 0.5);
+          if (freeGap < minFreeGap) minFreeGap = freeGap;
+        }
+        if (minFreeGap >= 0) {
+          bestPosition = candidate;
+          break;
+        }
+        if (minFreeGap > bestGap) {
+          bestGap = minFreeGap;
+          bestPosition = candidate;
+        }
       }
+
+      position = bestPosition;
     } else {
       position = coord;
     }
@@ -112,20 +176,23 @@ class _PlantsGameScreenState extends State<PlantsGameScreen> with TickerProvider
     if (grown == true) {
       currentPosition = sceneCenter;
     }
-    return Plant(
+    final plant = Plant(
       initialPosition: position,
       x: currentPosition.x,
       y: currentPosition.y,
-      variant: (math.Random().nextDouble() * 3).round(),
+      variant: math.Random().nextInt(plantVariants),
       flipped: math.Random().nextDouble() > 0.5,
       size: orientation.magnitude * 1.2,
       speed: maxSpeed * randomHalfToOne(),
       angle: math.atan2(orientation.y, orientation.x) + math.pi / 2,
     );
+    if (coord == null) {
+      spawningPlants.add(plant);
+    }
+    return plant;
   }
 
   void runFrame() {
-    slash.update();
     if (elapsed < 2.5 * fps) {
       handCoord += const math.Point(1.0, -1.0);
     } else {
@@ -134,28 +201,56 @@ class _PlantsGameScreenState extends State<PlantsGameScreen> with TickerProvider
     final newPlants = plants.mapIndexed((i, e) {
       if (e.variant == -1) {
         return generatePlant();
+      } else if (e.isDying) {
+        // A cut plant stops growing and fades away before its slot can respawn.
+        if (e.fadeFramesLeft > 1) {
+          return e.copyWith(fadeFramesLeft: e.fadeFramesLeft - 1);
+        }
+        return Plant();
       } else {
-        if (slash.active) {
-          if (intersect(e, slash)) {
-            slash.active = false;
-            explosionCoord = slash.start + slash.limitedEnd;
-            explosionCoord = math.Point<double>(explosionCoord.x / 2.0, explosionCoord.y / 2.0);
-            _controller
-              ..reset()
-              ..duration = const Duration(milliseconds: 800)
-              ..forward();
-            return Plant();
-          }
+        if (slash.active && _fingerHitsPlant(e)) {
+          _spawnCutEffects(e);
+          return e.copyWith(fadeFramesLeft: Plant.fadeDurationFrames);
         }
         final trajectory = sceneCenter - math.Point(e.x, e.y);
         final step = trajectory * e.speed;
         return e.copyWith(x: e.x + step.x, y: e.y + step.y);
       }
     }).toList();
+    // Age out the cut flashes.
+    for (final flash in cutFlashes) {
+      flash.framesLeft--;
+    }
+    cutFlashes.removeWhere((flash) => flash.framesLeft <= 0);
+    // The finger trail covers the path walked since the previous frame.
+    slash.start = slash.end;
     setState(() {
       elapsed++;
       plants = newPlants;
+      spawningPlants.clear();
     });
+  }
+
+  // Action-reaction feedback - an animated cut mark across the plant, plus confetti.
+  void _spawnCutEffects(Plant plant) {
+    final tip = math.Point<double>(plant.x, plant.y);
+    final cutPoint = _closestPointOnSegment(slash.end, plant.initialPosition, tip);
+    final laneDirection = tip - plant.initialPosition;
+    final perpendicular = math.Point<double>(-laneDirection.y, laneDirection.x);
+    // The slash SVG points down, so rotate it to lie across the stem.
+    final acrossStemAngle = math.atan2(perpendicular.y, perpendicular.x) - math.pi / 2;
+    cutFlashes.add(
+      SlashFlash(
+        position: cutPoint,
+        angle: acrossStemAngle,
+        size: math.max(plant.width() * 1.3, sceneWidth * 0.06),
+      ),
+    );
+    explosionCoord = cutPoint;
+    _controller
+      ..reset()
+      ..duration = const Duration(milliseconds: 800)
+      ..forward();
   }
 
   @override
@@ -169,11 +264,9 @@ class _PlantsGameScreenState extends State<PlantsGameScreen> with TickerProvider
     setState(() {
       fpsMultiplier = fps / 30;
       maxSpeed = (0.000008 * size.height) / fpsMultiplier;
-      minDistance = size.width * 0.01;
       sceneWidth = size.width;
       sceneHeight = size.height;
       sceneCenter = math.Point(sceneWidth / 2.0, sceneHeight / 2.0);
-      slash.sizeLimit = sceneWidth * 0.35;
       handCoord = math.Point<double>(sceneWidth * 0.2, sceneHeight * 0.4);
       plants = List.generate(numberOfPlants, (index) => Plant());
       plants.first = generatePlant(const math.Point<double>(0.0, 0.0), true);
@@ -213,12 +306,15 @@ class _PlantsGameScreenState extends State<PlantsGameScreen> with TickerProvider
 
     return Scaffold(
       backgroundColor: backgroundColor,
-      body: GestureDetector(
+      // Listener instead of GestureDetector - a finger merely resting on the screen
+      // also plays, no swipe needed.
+      body: Listener(
         behavior: HitTestBehavior.opaque,
-        onPanStart: (details) => slash.startSlash(details.localPosition),
-        onPanUpdate: (details) =>
-            slash.end = math.Point<double>(details.localPosition.dx, details.localPosition.dy),
-        onPanEnd: (details) => slash.active = false,
+        onPointerDown: (event) => slash.startSlash(event.localPosition),
+        onPointerMove: (event) =>
+            slash.end = math.Point<double>(event.localPosition.dx, event.localPosition.dy),
+        onPointerUp: (event) => slash.active = false,
+        onPointerCancel: (event) => slash.active = false,
         child: SafeArea(
           child: Stack(
             children: [
@@ -233,40 +329,57 @@ class _PlantsGameScreenState extends State<PlantsGameScreen> with TickerProvider
                     angle: e.angle,
                     child: Transform.flip(
                       flipX: e.flipped,
-                      child: switch (e.variant) {
-                        0 => Assets.illustrations.games.plants.plant1.svg(
-                          fit: BoxFit.fill,
-                          colorFilter: colorFilter,
-                        ),
-                        1 => Assets.illustrations.games.plants.plant2.svg(
-                          fit: BoxFit.fill,
-                          colorFilter: colorFilter,
-                        ),
-                        _ => Assets.illustrations.games.plants.plant3.svg(
-                          fit: BoxFit.fill,
-                          colorFilter: colorFilter,
-                        ),
-                      },
+                      child: Opacity(
+                        // Cut plants stop growing and fade out in place.
+                        opacity: e.isDying ? e.fadeFramesLeft / Plant.fadeDurationFrames : 1.0,
+                        child: switch (e.variant) {
+                          0 => Assets.illustrations.games.plants.plant1.svg(
+                            fit: BoxFit.fill,
+                            colorFilter: colorFilter,
+                          ),
+                          1 => Assets.illustrations.games.plants.plant2.svg(
+                            fit: BoxFit.fill,
+                            colorFilter: colorFilter,
+                          ),
+                          2 => Assets.illustrations.games.plants.plant3.svg(
+                            fit: BoxFit.fill,
+                            colorFilter: colorFilter,
+                          ),
+                          3 => Assets.illustrations.games.plants.plant4.svg(
+                            fit: BoxFit.fill,
+                            colorFilter: colorFilter,
+                          ),
+                          _ => Assets.illustrations.games.plants.plant5.svg(
+                            fit: BoxFit.fill,
+                            colorFilter: colorFilter,
+                          ),
+                        },
+                      ),
                     ),
                   ),
                 ),
               ),
-              Positioned(
-                top: slash.coord.y,
-                left: slash.coord.x,
-                child: Transform.rotate(
-                  alignment: Alignment.topCenter,
-                  angle: slash.angle,
-                  child: Assets.illustrations.games.plants.slash.svg(
-                    width: slash.width(),
-                    height: slash.size,
-                    colorFilter: ColorFilter.mode(uiColor!, BlendMode.srcIn),
+              ...cutFlashes.map((flash) {
+                final length = flash.size * flash.sweepProgress;
+                return Positioned(
+                  top: flash.position.y - topOffset - length / 2,
+                  left: flash.position.x - length * 0.177 / 2,
+                  child: Opacity(
+                    opacity: flash.opacity,
+                    child: Transform.rotate(
+                      angle: flash.angle,
+                      child: Assets.illustrations.games.plants.slash.svg(
+                        width: length * 0.177,
+                        height: length,
+                        colorFilter: ColorFilter.mode(uiColor!, BlendMode.srcIn),
+                      ),
+                    ),
                   ),
-                ),
-              ),
+                );
+              }),
               if (explosionCoord.x != -1)
                 Positioned(
-                  top: explosionCoord.y - (sceneWidth / 2),
+                  top: explosionCoord.y - topOffset - (sceneWidth / 2),
                   left: explosionCoord.x - (sceneWidth / 2),
                   child: IgnorePointer(
                     child: _lottieCacheManager.loadFromCache(
@@ -320,20 +433,7 @@ class _PlantsGameScreenState extends State<PlantsGameScreen> with TickerProvider
 const nullPoint = math.Point<double>(0.0, 0.0);
 
 class Slash {
-  Slash({
-    this.coord = nullPoint,
-    this.size = 0,
-    this.angle = 0,
-    this.sizeLimit = 0,
-    this.start = nullPoint,
-    this.end = nullPoint,
-    this.limitedEnd = nullPoint,
-    this.active = false,
-  });
-
-  double width() {
-    return size * 0.177;
-  }
+  Slash({this.start = nullPoint, this.end = nullPoint, this.active = false});
 
   void startSlash(Offset offset) {
     active = true;
@@ -341,33 +441,33 @@ class Slash {
     end = math.Point<double>(offset.dx, offset.dy);
   }
 
-  void update() {
-    if (!active) {
-      size = 0;
-      start = nullPoint;
-      end = nullPoint;
-      return;
-    }
-    coord = start;
-    final orientation = end - start;
-    coord -= math.Point(width() / 2.0, topOffset.toDouble());
-    angle = math.atan2(orientation.y, orientation.x) - math.pi / 2;
-    size = start.distanceTo(end).clamp(0, sizeLimit);
-    final normalizedOrientation = math.Point<double>(
-      orientation.x / orientation.magnitude,
-      orientation.y / orientation.magnitude,
-    );
-    limitedEnd = start + normalizedOrientation * size;
-  }
-
-  math.Point<double> coord;
-  double size;
-  double angle;
-  double sizeLimit;
+  /// Finger position in the previous frame.
   math.Point<double> start;
+
+  /// Latest finger position.
   math.Point<double> end;
-  math.Point<double> limitedEnd;
   bool active;
+}
+
+class SlashFlash {
+  SlashFlash({required this.position, required this.angle, required this.size});
+
+  /// Total lifetime in frames at 90 fps (~0.27 s).
+  static const flashDurationFrames = 24;
+
+  /// Frames of the opening sweep where the cut grows across the plant (~0.07 s).
+  static const sweepFrames = 6;
+
+  final math.Point<double> position;
+  final double angle;
+  final double size;
+  int framesLeft = flashDurationFrames;
+
+  /// 0..1 progress of the opening sweep.
+  double get sweepProgress =>
+      ((flashDurationFrames - framesLeft) / sweepFrames).clamp(0.0, 1.0);
+
+  double get opacity => (framesLeft / (flashDurationFrames - sweepFrames)).clamp(0.0, 1.0);
 }
 
 class Plant {
@@ -380,11 +480,18 @@ class Plant {
     this.flipped = false,
     this.initialPosition = const math.Point<double>(0.0, 0.0),
     this.angle = 0,
+    this.fadeFramesLeft = 0,
   });
+
+  /// Frames a cut plant keeps fading for before its slot can respawn (~0.33 s at 90 fps).
+  static const fadeDurationFrames = 30;
 
   double width() {
     return size * plantWidthRatio;
   }
+
+  /// True while a cut plant is frozen in place and fading out.
+  bool get isDying => fadeFramesLeft > 0;
 
   Plant copyWith({
     double? x,
@@ -395,6 +502,7 @@ class Plant {
     double? speed,
     int? variant,
     bool? flipped,
+    int? fadeFramesLeft,
   }) {
     return Plant(
       x: x ?? this.x,
@@ -405,6 +513,7 @@ class Plant {
       variant: variant ?? this.variant,
       speed: speed ?? this.speed,
       initialPosition: initialPosition ?? this.initialPosition,
+      fadeFramesLeft: fadeFramesLeft ?? this.fadeFramesLeft,
     );
   }
 
@@ -416,5 +525,6 @@ class Plant {
   final double speed;
   final int variant;
   final bool flipped;
-  static const plantWidthRatio = 0.17;
+  final int fadeFramesLeft;
+  static const plantWidthRatio = 0.2; // matches plant SVGs' viewBox 300x1500
 }
