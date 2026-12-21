@@ -1,12 +1,10 @@
 import 'dart:async';
 
 import 'package:flutter_native_splash/flutter_native_splash.dart';
-import 'package:go_router/go_router.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:nepanikar/app/generated/assets.gen.dart';
 import 'package:nepanikar/app/l10n/ext.dart';
 import 'package:nepanikar/providers/mood_state_provider.dart';
-import 'package:nepanikar/screens/bpd_programme/bpd_landing_screen.dart';
 import 'package:nepanikar/screens/home/my_records/my_records_screen.dart';
 import 'package:nepanikar/screens/main/contacts_screen.dart';
 import 'package:nepanikar/screens/main/home_screen.dart';
@@ -78,10 +76,6 @@ class _MainScreenState extends State<MainScreen> {
   void didChangeDependencies() {
     super.didChangeDependencies();
     _databaseService.checkDataPreloaded(context.l10n);
-
-    setState(() {
-      _selectedIndex = widget.extra?.initIndex ?? _selectedIndex;
-    });
   }
 
   @override
@@ -90,10 +84,10 @@ class _MainScreenState extends State<MainScreen> {
     // When we're navigated back to `/` with a new target tab (e.g. exiting the
     // DBT programme), this State is preserved, so react to the changed `extra`
     // here — otherwise we'd stay on the stale tab.
-    final newIndex = widget.extra?.initIndex;
-    if (newIndex != null && newIndex != oldWidget.extra?.initIndex) {
+    final newExtra = widget.extra;
+    if (newExtra != null && !identical(newExtra, oldWidget.extra)) {
       setState(() {
-        _selectedIndex = newIndex;
+        _selectedIndex = newExtra.initIndex;
       });
     }
   }
@@ -108,86 +102,51 @@ class _MainScreenState extends State<MainScreen> {
   Widget build(BuildContext context) {
     isDarkMode = Theme.of(context).brightness == Brightness.dark;
 
-    return Scaffold(
-      body: _routes.elementAt(_selectedIndex),
-      bottomNavigationBar: BottomNavigationBar(
-        items: <BottomNavigationBarItem>[
-          buildBottomNavigationBarItem(
-            svgIconPath: Assets.icons.home.path,
-            label: context.l10n.home,
-            isSelected: _selectedIndex == 0,
-            context: context,
-          ),
-          buildBottomNavigationBarItem(
-            svgIconPath: Assets.icons.calendarEvent.path,
-            label: context.l10n.records,
-            isSelected: _selectedIndex == 1,
-            context: context,
-          ),
-          buildBottomNavigationBarItem(
-            svgIconPath: Assets.icons.phone.path,
-            label: context.l10n.contacts_module,
-            isSelected: _selectedIndex == 2,
-            context: context,
-          ),
-          buildBottomNavigationBarItem(
-            svgIconPath: Assets.icons.settings.path,
-            label: context.l10n.settings,
-            isSelected: _selectedIndex == 3,
-            context: context,
-          ),
-        ],
-        currentIndex: _selectedIndex,
-        showUnselectedLabels: true,
-        type: BottomNavigationBarType.fixed,
-        elevation: 0,
-        onTap: _onItemTapped,
+    return PopScope(
+      canPop: _selectedIndex == 0,
+      onPopInvokedWithResult: (didPop, _) {
+        if (!didPop && _selectedIndex != 0) {
+          setState(() {
+            _selectedIndex = 0;
+          });
+        }
+      },
+      child: Scaffold(
+        body: _routes.elementAt(_selectedIndex),
+        bottomNavigationBar: BottomNavigationBar(
+          items: <BottomNavigationBarItem>[
+            buildBottomNavigationBarItem(
+              svgIconPath: Assets.icons.home.path,
+              label: context.l10n.home,
+              isSelected: _selectedIndex == 0,
+              context: context,
+            ),
+            buildBottomNavigationBarItem(
+              svgIconPath: Assets.icons.calendarEvent.path,
+              label: context.l10n.records,
+              isSelected: _selectedIndex == 1,
+              context: context,
+            ),
+            buildBottomNavigationBarItem(
+              svgIconPath: Assets.icons.phone.path,
+              label: context.l10n.contacts_module,
+              isSelected: _selectedIndex == 2,
+              context: context,
+            ),
+            buildBottomNavigationBarItem(
+              svgIconPath: Assets.icons.settings.path,
+              label: context.l10n.settings,
+              isSelected: _selectedIndex == 3,
+              context: context,
+            ),
+          ],
+          currentIndex: _selectedIndex,
+          showUnselectedLabels: true,
+          type: BottomNavigationBarType.fixed,
+          elevation: 0,
+          onTap: _onItemTapped,
+        ),
       ),
     );
-  }
-}
-
-/// The DBT tab's body.
-///
-/// The tab has no screen of its own — it opens the landing route full-screen,
-/// over the bottom bar (and the landing route sends anyone who has already
-/// started on to their weeks) — so this is only ever what sits behind it.
-class _BpdLandingNavigator extends StatefulWidget {
-  const _BpdLandingNavigator({required this.onDismissed});
-
-  /// Called once the landing screen has left the stack.
-  ///
-  /// Without it, coming back (back gesture, system back button) leaves the
-  /// person on the spinner below with no way out: the tab is still selected
-  /// and `_hasNavigated` has latched, so nothing pushes again.
-  final VoidCallback onDismissed;
-
-  @override
-  State<_BpdLandingNavigator> createState() => _BpdLandingNavigatorState();
-}
-
-class _BpdLandingNavigatorState extends State<_BpdLandingNavigator> {
-  bool _hasNavigated = false;
-
-  @override
-  void didChangeDependencies() {
-    super.didChangeDependencies();
-    if (!_hasNavigated) {
-      _hasNavigated = true;
-      WidgetsBinding.instance.addPostFrameCallback((_) async {
-        if (!mounted) return;
-        await context.push(const BpdLandingScreenRoute().location);
-        // This also completes when the landing screen leaves via "Začít svou
-        // cestu", which replaces the stack. Harmless: the tab it hands back to
-        // is hidden under the weeks screen, and is the one the programme's own
-        // exit returns to anyway.
-        if (mounted) widget.onDismissed();
-      });
-    }
-  }
-
-  @override
-  Widget build(BuildContext context) {
-    return const Center(child: CircularProgressIndicator());
   }
 }

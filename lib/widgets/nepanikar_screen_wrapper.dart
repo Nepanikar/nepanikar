@@ -155,12 +155,10 @@ class _NepanikarScreenWrapperState extends State<NepanikarScreenWrapper> {
                   type: BottomNavigationBarType.fixed,
                   elevation: 0,
                   onTap: (visibleIndex) {
-                    context
-                      ..go(const MainRoute().location)
-                      ..pushReplacement(
-                        const MainRoute().location,
-                        extra: MainPageExtra(initIndex: visibleTabs[visibleIndex]),
-                      );
+                    context.go(
+                      const MainRoute().location,
+                      extra: MainPageExtra(initIndex: visibleTabs[visibleIndex]),
+                    );
                   },
                 );
               },
