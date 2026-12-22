@@ -24,21 +24,20 @@ class BpdWeeksDao {
 
   String _getWeekKey(int weekNumber) => 'week_$weekNumber';
 
-  /// Writes the cohort's week schedule.
+  /// Writes this person's week schedule, counted from [programmeStart].
   ///
-  /// Unlock dates come from [bpdWeekUnlockDate] — the same fixed calendar for
-  /// everyone, not counted from whenever this ran. Existing records are
-  /// rewritten rather than skipped, so a phone carrying dates from a build that
-  /// counted from the first tap is corrected on the next launch; completion is
-  /// preserved, because the schedule changing must never un-finish a week
-  /// somebody did.
+  /// Existing records are rewritten rather than skipped, so a phone carrying
+  /// dates from the pilot's cohort calendar is corrected on the next launch;
+  /// completion is preserved, because the schedule changing must never
+  /// un-finish a week somebody did.
   ///
-  /// Idempotent, and safe to call on every start.
-  Future<void> initializeWeeks() async {
+  /// Idempotent, and safe to call on every start — [programmeStart] is written
+  /// once and never recomputed, so the same dates come out every time.
+  Future<void> initializeWeeks({required DateTime programmeStart}) async {
     for (int i = 1; i <= totalWeeks; i++) {
       final weekKey = _getWeekKey(i);
       final existing = await _store.record(weekKey).get(_db);
-      final unlockDate = bpdWeekUnlockDate(i);
+      final unlockDate = bpdWeekUnlockDate(programmeStart, i);
 
       final weekProgress = existing == null
           ? BpdWeekProgress(weekNumber: i, unlockDate: unlockDate)
@@ -46,7 +45,7 @@ class BpdWeeksDao {
 
       await _store.record(weekKey).put(_db, weekProgress.toJson());
     }
-    debugPrint('BpdWeeksDao: Week schedule set from $bpdProgrammeStartDate');
+    debugPrint('BpdWeeksDao: Week schedule set from $programmeStart');
   }
 
   /// Get progress for a specific week

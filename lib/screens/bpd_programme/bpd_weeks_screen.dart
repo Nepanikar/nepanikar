@@ -13,6 +13,7 @@ import 'package:nepanikar/services/bpd_weeks_data_manager.dart';
 import 'package:nepanikar/services/db/bpd/bpd_unlock_schedule.dart';
 import 'package:nepanikar/services/db/bpd/bpd_week_models.dart';
 import 'package:nepanikar/services/db/bpd/bpd_weeks_dao.dart';
+import 'package:nepanikar/services/db/user_settings/user_settings_dao.dart';
 import 'package:nepanikar/utils/registry.dart';
 
 part 'bpd_weeks_screen.g.dart';
@@ -34,6 +35,7 @@ class BpdWeeksScreen extends StatefulWidget {
 
 class _BpdWeeksScreenState extends State<BpdWeeksScreen> {
   BpdWeeksDao get _bpdWeeksDao => registry.get<BpdWeeksDao>();
+  UserSettingsDao get _userSettingsDao => registry.get<UserSettingsDao>();
   BpdWeeksDataManager get _bpdWeeksDataManager => registry.get<BpdWeeksDataManager>();
 
   List<BpdWeekProgress> _weeksProgress = [];
@@ -48,7 +50,9 @@ class _BpdWeeksScreenState extends State<BpdWeeksScreen> {
   Future<void> _loadWeeksProgress() async {
     var progress = await _bpdWeeksDao.getAllWeeksProgress();
     if (progress.isEmpty) {
-      await _bpdWeeksDao.initializeWeeks();
+      await _bpdWeeksDao.initializeWeeks(
+        programmeStart: await _userSettingsDao.getBpdProgrammeStart(),
+      );
       progress = await _bpdWeeksDao.getAllWeeksProgress();
     }
     if (!mounted) return;

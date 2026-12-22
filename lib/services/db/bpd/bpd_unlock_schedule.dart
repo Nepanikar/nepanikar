@@ -27,20 +27,20 @@ DateTime startOfDay(DateTime date) => DateTime(date.year, date.month, date.day);
 DateTime unlockDayAfter(DateTime from, int days) =>
     DateTime(from.year, from.month, from.day + days);
 
-/// The day the pilot cohort starts: Monday 21 September 2026.
+/// The day the pilot cohort started: Monday 21 September 2026.
 ///
-/// Fixed for everyone rather than counted from each person's first tap, because
-/// this is one cohort in one study — the researcher supports them together, and
-/// she needs "everybody is on day 9 today" to be a true sentence.
+/// One fixed date for everyone, because the pilot was one cohort in one study:
+/// the researcher supported them together, and she needed "everybody is on day
+/// 9 today" to be a true sentence.
 ///
-/// The cost is that someone who installs the app late finds several days
-/// already open. The sequence rule (see [BpdDaysDao.firstUnfinishedDayBefore])
-/// keeps them in order, and the exit questionnaire asks how many lessons they
-/// actually went through, so a late start shows up in the adherence figures
-/// rather than being hidden by them.
+/// The study ends with 2026, so this is nobody's day one any more. It is kept
+/// as the anchor the pilot's phones keep: recounting them from their own first
+/// tap would move every lesson later and lock ones they already have open.
+/// Everyone else is counted from their own start — see
+/// `UserSettingsDao.getBpdProgrammeStart`.
 ///
 /// Not `const`: `DateTime` has no const constructor.
-DateTime get bpdProgrammeStartDate => DateTime(2026, 9, 21);
+DateTime get bpdPilotCohortStartDate => DateTime(2026, 9, 21);
 
 /// Days into the programme that week [weekNumber], day [dayNumber] sits at.
 ///
@@ -48,12 +48,18 @@ DateTime get bpdProgrammeStartDate => DateTime(2026, 9, 21);
 /// day 0, week 2 day 1 is day 7.
 int bpdDayIndex(int weekNumber, int dayNumber) => (weekNumber - 1) * 7 + (dayNumber - 1);
 
-/// Midnight of the day a given lesson opens.
-DateTime bpdDayUnlockDate(int weekNumber, int dayNumber) =>
-    unlockDayAfter(bpdProgrammeStartDate, bpdDayIndex(weekNumber, dayNumber));
+/// Midnight of the day a given lesson opens, counted from [programmeStart].
+///
+/// [programmeStart] is this person's own day one, not a date shared with
+/// anybody else. Someone who falls behind finds several lessons open at once;
+/// the sequence rule (see [BpdDaysDao.firstUnfinishedDayBefore]) still holds
+/// them to the order, so the calendar is a ceiling rather than a timetable.
+DateTime bpdDayUnlockDate(DateTime programmeStart, int weekNumber, int dayNumber) =>
+    unlockDayAfter(programmeStart, bpdDayIndex(weekNumber, dayNumber));
 
 /// Midnight of the day a week's first lesson opens.
-DateTime bpdWeekUnlockDate(int weekNumber) => bpdDayUnlockDate(weekNumber, 1);
+DateTime bpdWeekUnlockDate(DateTime programmeStart, int weekNumber) =>
+    bpdDayUnlockDate(programmeStart, weekNumber, 1);
 
 /// "21. září (zítra)" — the date plus how far off it is.
 ///
