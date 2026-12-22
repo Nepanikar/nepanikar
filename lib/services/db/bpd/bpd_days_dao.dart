@@ -106,17 +106,17 @@ class BpdDaysDao {
     }
   }
 
-  /// Writes the seven day records of a week onto the cohort calendar.
+  /// Writes the seven day records of a week, counted from [programmeStart].
   ///
-  /// One lesson per calendar day, straight through from
-  /// [bpdProgrammeStartDate]. Rewrites existing records' unlock dates —
-  /// a phone that stored dates counted from its own first tap is corrected —
-  /// but keeps whatever progress is already on them.
+  /// One lesson per calendar day, straight through from this person's own day
+  /// one. Rewrites existing records' unlock dates — a phone still carrying the
+  /// pilot's cohort dates is corrected — but keeps whatever progress is on
+  /// them.
   ///
   /// Idempotent, and safe to call whenever a week is opened.
-  Future<void> initializeDaysForWeek(int weekNumber) async {
+  Future<void> initializeDaysForWeek(int weekNumber, {required DateTime programmeStart}) async {
     for (int dayNumber = 1; dayNumber <= _daysPerWeek; dayNumber++) {
-      final unlockDate = bpdDayUnlockDate(weekNumber, dayNumber);
+      final unlockDate = bpdDayUnlockDate(programmeStart, weekNumber, dayNumber);
       final existing = await getDayProgress(weekNumber, dayNumber);
 
       await saveDayProgress(

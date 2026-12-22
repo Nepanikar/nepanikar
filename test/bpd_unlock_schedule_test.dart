@@ -4,10 +4,10 @@ import 'package:intl/date_symbol_data_local.dart';
 import 'package:nepanikar/app/l10n/app_localizations.dart';
 import 'package:nepanikar/services/db/bpd/bpd_unlock_schedule.dart';
 
-/// The pilot's pacing is arithmetic, and arithmetic is where off-by-one lives.
+/// The programme's pacing is arithmetic, and arithmetic is where off-by-one lives.
 ///
-/// Everything here is a pure function of the cohort start date, so it can be
-/// checked without a database, a device or a seven-week wait — which matters,
+/// Everything here is a pure function of the start date it is given, so it can
+/// be checked without a database, a device or a seven-week wait — which matters,
 /// because the alternative way to find a mistake in this file is for a
 /// participant to be shown the wrong lesson on the wrong day.
 void main() {
@@ -19,24 +19,35 @@ void main() {
     cs = await AppLocalizations.delegate.load(const Locale('cs'));
   });
 
-  group('cohort calendar', () {
-    test('the programme opens on Monday 21 September 2026', () {
-      expect(bpdProgrammeStartDate, DateTime(2026, 9, 21));
-      expect(bpdProgrammeStartDate.weekday, DateTime.monday);
-      expect(bpdDayUnlockDate(1, 1), DateTime(2026, 9, 21));
+  group('per-user calendar', () {
+    // Each person is counted from their own day one, so the arithmetic is
+    // checked from an arbitrary start rather than from one date in the code.
+    // Deliberately a start whose seven weeks run over the spring clock change
+    // (28 March 2027): that day is 23 hours long, so anything counting in
+    // hours rather than in calendar days slides a lesson onto the wrong date.
+    final start = DateTime(2027, 3, 11);
+
+    /// The calendar day after [date] — what the dates are compared against,
+    /// because `Duration.inDays` is 0 across a 23-hour day and 1 across a
+    /// 25-hour one.
+    DateTime nextDay(DateTime date) => DateTime(date.year, date.month, date.day + 1);
+
+    test('the first lesson opens on the day the programme is started', () {
+      expect(bpdDayUnlockDate(start, 1, 1), start);
+      expect(bpdWeekUnlockDate(start, 1), start);
     });
 
     test('every one of the 49 lessons lands on its own consecutive day', () {
       final dates = <DateTime>[
         for (var week = 1; week <= 7; week++)
-          for (var day = 1; day <= 7; day++) bpdDayUnlockDate(week, day),
+          for (var day = 1; day <= 7; day++) bpdDayUnlockDate(start, week, day),
       ];
 
       expect(dates, hasLength(49));
       expect(dates.toSet(), hasLength(49), reason: 'two lessons share a day');
 
       for (var i = 1; i < dates.length; i++) {
-        expect(dates[i].difference(dates[i - 1]).inDays, 1, reason: 'gap before lesson ${i + 1}');
+        expect(dates[i], nextDay(dates[i - 1]), reason: 'gap before lesson ${i + 1}');
       }
     });
 
@@ -45,32 +56,54 @@ void main() {
       // day 1 has to be the day after week 1 day 7, not seven days after
       // week 1 day 1.
       for (var week = 1; week < 7; week++) {
-        expect(bpdDayUnlockDate(week + 1, 1).difference(bpdDayUnlockDate(week, 7)).inDays, 1);
+        expect(
+          bpdDayUnlockDate(start, week + 1, 1),
+          nextDay(bpdDayUnlockDate(start, week, 7)),
+          reason: 'seam before week ${week + 1}',
+        );
       }
-      expect(bpdWeekUnlockDate(1), DateTime(2026, 9, 21));
-      expect(bpdWeekUnlockDate(7), DateTime(2026, 11, 2));
+      expect(bpdWeekUnlockDate(start, 7), DateTime(2027, 4, 22));
     });
 
-    test('every week starts on a Monday', () {
+    test('every week falls on the same weekday the person started on', () {
       for (var week = 1; week <= 7; week++) {
-        expect(bpdWeekUnlockDate(week).weekday, DateTime.monday, reason: 'week $week');
+        expect(bpdWeekUnlockDate(start, week).weekday, start.weekday, reason: 'week $week');
       }
     });
 
     test('the last lesson is seven weeks in', () {
       expect(bpdDayIndex(7, 7), 48);
-      expect(bpdDayUnlockDate(7, 7), DateTime(2026, 11, 8));
+      expect(bpdDayUnlockDate(start, 7, 7), DateTime(2027, 4, 28));
     });
 
     test('unlock dates are midnight, so a lesson opens on the day it says', () {
       for (var week = 1; week <= 7; week++) {
         for (var day = 1; day <= 7; day++) {
-          final date = bpdDayUnlockDate(week, day);
+          final date = bpdDayUnlockDate(start, week, day);
           expect(date.hour, 0);
           expect(date.minute, 0);
           expect(date.second, 0);
         }
       }
+    });
+
+    test('a start just before the clocks change still counts calendar days', () {
+      // Counting in hours slides a day backwards across the autumn change,
+      // and anyone may now start in the week before one.
+      final beforeAutumnChange = DateTime(2027, 10, 25);
+      for (var day = 1; day <= 7; day++) {
+        final date = bpdDayUnlockDate(beforeAutumnChange, 1, day);
+        expect(date, DateTime(2027, 10, 24 + day), reason: 'day $day');
+        expect(date.hour, 0, reason: 'day $day');
+      }
+    });
+
+    test('the pilot cohort keeps the date its phones were scheduled on', () {
+      // Not a live calendar any more: it is the anchor a pilot phone is
+      // migrated onto, so updating in January does not move its lessons.
+      expect(bpdPilotCohortStartDate, DateTime(2026, 9, 21));
+      expect(bpdPilotCohortStartDate.weekday, DateTime.monday);
+      expect(bpdDayUnlockDate(bpdPilotCohortStartDate, 7, 7), DateTime(2026, 11, 8));
     });
   });
 

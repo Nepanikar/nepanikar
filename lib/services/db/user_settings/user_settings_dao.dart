@@ -2,6 +2,7 @@ import 'package:material_ui/material_ui.dart';
 import 'package:nepanikar/app/theme/colors.dart';
 import 'package:nepanikar/helpers/localization_helpers.dart';
 import 'package:nepanikar/services/analytics/bpd_analytics.dart';
+import 'package:nepanikar/services/db/bpd/bpd_unlock_schedule.dart';
 import 'package:nepanikar/services/db/bpd/bpd_user_profile_model.dart';
 import 'package:nepanikar/services/db/bpd/bpd_weeks_dao.dart';
 import 'package:nepanikar/services/db/database_service.dart';
@@ -30,6 +31,7 @@ class UserSettingsDao {
   static const _languageKey = 'language';
   static const _notificationKeyPrefix = 'notification_type_';
   static const _bpdProgrammeStatusKey = 'bpd_programme_status';
+  static const _bpdScheduleStartKey = 'bpd_schedule_start';
   static const _bpdProgrammeUnlockedKey = 'bpd_programme_unlocked';
   static const _notifPermissionAskedKey = 'notification_permission_asked';
 
@@ -197,19 +199,50 @@ class UserSettingsDao {
     // The landing screen shows "Začít svou cestu" on every visit, so this runs
     // again for people who are already walking the programme. Only the first
     // time is a start.
-    final wasAlreadyStarted = (await getBpdProgrammeStatus()).hasStarted;
-    final status = BpdProgrammeStatus(hasStarted: true, startedAt: now);
+    final existing = await getBpdProgrammeStatus();
+    final wasAlreadyStarted = existing.hasStarted;
+    // The first timestamp is kept rather than refreshed: the whole schedule is
+    // counted from it, so stamping it again on a later visit would push every
+    // lesson that is not open yet one more day out, every visit.
+    final status = BpdProgrammeStatus(hasStarted: true, startedAt: existing.startedAt ?? now);
     debugPrint('UserSettingsDao: Marking BPD Programme as started');
     await _store.record(_bpdProgrammeStatusKey).put(_db, status.toJson());
     // Starting implies unlocked; keeps the stream truthful without waiting for
     // the `hasStarted` fallback.
     await _store.record(_bpdProgrammeUnlockedKey).put(_db, _unlockedRecord);
 
-    // Initialize weeks with time-based unlock
+    // A phone that was already walking the programme when this shipped is a
+    // pilot phone, and stays on the cohort calendar.
+    await _writeBpdProgrammeStartOnce(
+      wasAlreadyStarted ? bpdPilotCohortStartDate : startOfDay(now),
+    );
+
     final bpdWeeksDao = registry.get<BpdWeeksDao>();
-    await bpdWeeksDao.initializeWeeks();
+    await bpdWeeksDao.initializeWeeks(programmeStart: await getBpdProgrammeStart());
 
     if (!wasAlreadyStarted) await BpdAnalytics.logProgrammeStarted();
+  }
+
+  /// The day this person's own seven weeks are counted from.
+  ///
+  /// Written once, when they start, and never recomputed — an anchor that
+  /// moves is an unlock date that moves, and a lesson that was open yesterday
+  /// going quiet is the one failure mode a schedule must not have.
+  Future<DateTime> getBpdProgrammeStart() async {
+    final stored = (await _store.record(_bpdScheduleStartKey).get(_db))?['date'];
+    if (stored is String) return startOfDay(DateTime.parse(stored));
+    // No anchor yet. Someone already walking the programme is from the pilot
+    // and keeps its calendar; for everybody else the programme has not begun,
+    // and today is the honest answer until [markBpdProgrammeStarted] fixes one.
+    if ((await getBpdProgrammeStatus()).hasStarted) return bpdPilotCohortStartDate;
+    return startOfDay(DateTime.now());
+  }
+
+  Future<void> _writeBpdProgrammeStartOnce(DateTime programmeStart) async {
+    final record = _store.record(_bpdScheduleStartKey);
+    if (await record.get(_db) != null) return;
+    debugPrint('UserSettingsDao: BPD schedule counted from $programmeStart');
+    await record.put(_db, <String, dynamic>{'date': programmeStart.toIso8601String()});
   }
 
   Future<BpdProgrammeStatus> getBpdProgrammeStatus() async {

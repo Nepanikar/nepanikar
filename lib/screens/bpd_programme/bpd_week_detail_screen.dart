@@ -45,6 +45,7 @@ import 'package:nepanikar/screens/home/my_records/dbt/dbt_records_screen.dart';
 import 'package:nepanikar/services/db/bpd/bpd_day_models.dart';
 import 'package:nepanikar/services/db/bpd/bpd_days_dao.dart';
 import 'package:nepanikar/services/db/bpd/bpd_unlock_schedule.dart';
+import 'package:nepanikar/services/db/user_settings/user_settings_dao.dart';
 import 'package:nepanikar/utils/registry.dart';
 
 part 'bpd_week_detail_screen.g.dart';
@@ -127,6 +128,7 @@ class BpdWeekDetailScreen extends StatefulWidget {
 
 class _BpdWeekDetailScreenState extends State<BpdWeekDetailScreen> {
   BpdDaysDao get _bpdDaysDao => registry.get<BpdDaysDao>();
+  UserSettingsDao get _userSettingsDao => registry.get<UserSettingsDao>();
 
   List<BpdDayProgress> _daysProgress = [];
   bool _isLoading = true;
@@ -586,10 +588,12 @@ class _BpdWeekDetailScreenState extends State<BpdWeekDetailScreen> {
 
   Future<void> _loadDaysProgress() async {
     try {
-      // Written on every open, not only when missing: the dates come from the
-      // cohort calendar, so this also corrects a phone still carrying the
-      // per-user schedule an earlier build wrote. Progress is preserved.
-      await _bpdDaysDao.initializeDaysForWeek(widget.weekNumber);
+      // Written on every open, not only when missing: this also corrects a
+      // phone still carrying the pilot's cohort dates. Progress is preserved.
+      await _bpdDaysDao.initializeDaysForWeek(
+        widget.weekNumber,
+        programmeStart: await _userSettingsDao.getBpdProgrammeStart(),
+      );
 
       final newDaysProgress = await _bpdDaysDao.getWeekDaysProgress(widget.weekNumber);
       if (mounted) {
